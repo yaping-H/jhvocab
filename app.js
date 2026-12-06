@@ -672,8 +672,77 @@ function startLearn(key) {
     mistakes: new Map(), // id -> Set(錯過的題型)
     spellClean: new Map(), // id -> 第一次拼字是否全對
     retryRounds: 0, finished: false,
+    known: [],             // 開始前勾掉的「已經會了」的字
   };
-  enterPhase();
+  showPick();
+}
+
+// 已經會的字：不用跑六步驟，但一樣排進記憶曲線，明天用「聽寫拼字」抽考，答不出來就會回到學習中
+function markKnown(ids) {
+  const t = today(), words = Store.data.words, day = Store.day();
+  for (const id of ids) {
+    if (!words[id]) { words[id] = { b: 1, d: t + 1, n: 0, e: 0 }; day.learn++; }
+  }
+}
+
+/* 開始前快速篩選：把已經很熟的字點掉，只練剩下的 */
+function showPick() {
+  const all = session.ids.slice();
+  const known = new Set();
+  const label = { new: '', learn: '學習中', master: '已熟練' };
+  const render = () => {
+    const left = all.length - known.size;
+    $('#pk').innerHTML = all.map(id => {
+      const w = BY_ID.get(id), k = known.has(id), st = wordStatus(id);
+      return `<button class="pick ${k ? 'known' : ''}" data-id="${id}">
+        <span class="pk-mark">${k ? '✓' : ''}</span>
+        <span class="pk-w"><b>${esc(w.w)}</b>${w.kk ? ` <span class="kk-inline">[${esc(w.kk)}]</span>` : ''}<br><span class="muted">${esc(w.zh)}</span></span>
+        ${st !== 'new' ? `<span class="st ${st}">${label[st]}</span>` : ''}
+      </button>`;
+    }).join('');
+    $('#pkGo').textContent = left ? `開始練習這 ${left} 個字 →` : '全部都會了，下一組 →';
+    $('#pkInfo').textContent = known.size ? `已勾掉 ${known.size} 個會的字` : '';
+  };
+  screen(`${stepsBar(true)}
+  <div class="card">
+    <h3 style="margin:0 0 4px">先看看這 ${all.length} 個字</h3>
+    <p class="muted small" style="margin:0 0 10px">很熟的字點一下劃掉 ✓，只練剩下的。劃掉的字明天會抽考拼字。</p>
+    <div class="picks" id="pk"></div>
+    <div class="row pk-go" style="justify-content:space-between;margin-top:12px">
+      <span class="muted small" id="pkInfo"></span>
+      <button class="btn primary" id="pkGo"></button>
+    </div>
+  </div>`, { crumb: crumb() });
+  render();
+  $('#pk').onclick = e => {
+    const b = e.target.closest('.pick'); if (!b) return;
+    const id = +b.dataset.id;
+    if (known.has(id)) known.delete(id); else { known.add(id); }
+    Speech.stop(); Speech.word(BY_ID.get(id));
+    render();
+  };
+  $('#pkGo').onclick = () => {
+    Speech.stop();
+    const rest = all.filter(id => !known.has(id));
+    session.known = [...known];
+    if (!rest.length) {
+      // 全部都會：直接算通過，換下一組
+      markKnown(session.known);
+      Store.data.groups[session.group] = { d: today() };
+      Store.save(true);
+      const nx = neighborGroup(session.group, 1);
+      toast('這組全部都會，太棒了！直接跳下一組', 2000);
+      session = null;
+      if (nx !== null) {
+        if (!/^\d+$/.test(nx)) { const [pub, bk, n] = nx.split('-'); S().lessons = { ...(S().lessons || {}), [pub]: `${bk}-${n}` }; Store.save(); }
+        startLearn(nx);
+      } else showHome();
+      return;
+    }
+    session.ids = rest;
+    enterPhase();
+  };
+  setKeys(e => { if (e.key === 'Enter') $('#pkGo').click(); });
 }
 
 function startReview() {
@@ -688,13 +757,14 @@ function startReview() {
   enterPhase();
 }
 
-function stepsBar() {
+function stepsBar(navOnly) {
   const names = session.kind === 'learn' ? STEP_NAMES : REVIEW_STEPS;
   let nav = '';
   if (session.kind === 'learn') {
     const prev = neighborGroup(session.group, -1), next = neighborGroup(session.group, 1);
     nav = `<div class="gnav"><button class="btn ghost" data-go="${prev ?? ''}" ${prev === null ? 'disabled' : ''}>◀ 上一組</button><b>${esc(groupInfo(session.group).short)}</b><button class="btn ghost" data-go="${next ?? ''}" ${next === null ? 'disabled' : ''}>下一組 ▶</button></div>`;
   }
+  if (navOnly) return nav;
   return `${nav}<div class="steps">${session.phases.map((p, i) => `<button class="${i < session.pi ? 'done' : i === session.pi ? 'on' : ''}" data-pi="${i}" title="跳到這一關">${names[p]}</button>`).join('')}</div>`;
 }
 // 上方關卡列可以點：直接跳到那一關（例如閃卡看完想直接拼字）
@@ -1045,7 +1115,7 @@ function finishSession() {
     if (!clean) r.e++;
     results.push({ w: BY_ID.get(id), ok: clean, r });
   }
-  if (session.kind === 'learn') Store.data.groups[session.group] = { d: t };
+  if (session.kind === 'learn') { markKnown(session.known || []); Store.data.groups[session.group] = { d: t }; }
   Store.save(true);
 
   const good = results.filter(x => x.ok).length;
