@@ -103,6 +103,7 @@ main { max-width: 980px; margin: 0 auto; padding: 24px; }
 .dots i.done { background: var(--good); }
 
 /* choices */
+.big-zh { font-size: 40px; font-weight: 600; }
 .prompt-word { font-size: 60px; font-weight: 600; text-align: center; margin: 10px 0 4px; }
 .speaker {
   display: block; margin: 10px auto; width: 120px; height: 120px; border-radius: 50%;
@@ -271,3 +272,34 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
 .gnav .btn { padding: 8px 14px; font-size: 15px; white-space: nowrap; }
 @media (max-width: 700px) { .gnav b { font-size: 14px; } .gnav .btn { padding: 7px 10px; font-size: 14px; } }
 @media (max-width: 700px) { #crumb { display: none; } #title, #homeBtn { white-space: nowrap; } }
+
+/* 手機：拼字／填空題要一個畫面放得下 */
+@media (max-width: 700px) {
+  .gnav { margin-bottom: 6px; }
+  .counter { margin-bottom: 4px; font-size: 13px; }
+  .steps { margin-bottom: 6px; }
+  .reveal { min-height: 26px; margin-top: 6px; font-size: 17px; }
+  .boxes { margin: 10px 0 4px; }
+  .vopts { margin-top: 8px; gap: 10px; }
+  .vopts button { height: 60px; font-size: 30px; }
+  .kbd { margin-top: 8px; }
+  .spell-btns { margin-top: 12px !important; gap: 8px; flex-wrap: nowrap; }
+  .spell-btns .btn { padding: 10px 12px; font-size: 15px; white-space: nowrap; }
+}
+@media (max-height: 700px) and (max-width: 700px) {
+  .zh { font-size: 22px; margin-top: 4px; }
+  .steps button { padding: 4px 8px; font-size: 12px; }
+  .kbd button { height: 44px; }
+}
+
+/* 手機：選擇題一個畫面放得下（2×2 選項、小一點的喇叭） */
+@media (max-width: 700px) {
+  .big-zh { font-size: 30px; margin-top: 0; }
+  .prompt-word { font-size: 38px; margin: 4px 0 0; }
+  .speaker { width: 72px; height: 72px; font-size: 32px; margin: 6px auto; }
+  .qhint { margin: 6px 0; font-size: 15px; }
+  .choices { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .choice { font-size: 18px; padding: 10px 12px; min-height: 60px; line-height: 1.25; }
+  .skip-row { margin-top: 4px; }
+  .skip-row .btn { padding: 8px 14px; font-size: 15px; }
+}
