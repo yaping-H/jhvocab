@@ -270,3 +270,4 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
 .gnav b { flex: 1; text-align: center; font-size: 16px; color: var(--brand-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gnav .btn { padding: 8px 14px; font-size: 15px; white-space: nowrap; }
 @media (max-width: 700px) { .gnav b { font-size: 14px; } .gnav .btn { padding: 7px 10px; font-size: 14px; } }
+@media (max-width: 700px) { #crumb { display: none; } #title, #homeBtn { white-space: nowrap; } }
