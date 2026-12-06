@@ -258,3 +258,9 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
 }
 @media (max-width: 380px) { .word { font-size: 40px; } }
 @media (hover: none) and (pointer: coarse) { .choice .k { display: none; } }
+
+/* 母音填空：4 個大按鈕 */
+.vopts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 420px; margin: 18px auto 0; }
+.vopts button { height: 68px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font-size: 34px; font-weight: 600; color: var(--ink); box-shadow: 0 2px 0 #c3cad9; touch-action: manipulation; }
+.vopts button:active { background: #dbe7ff; }
+.vopts button.no { background: var(--bad-bg); color: var(--bad); border-color: #f3b8b8; opacity: .6; box-shadow: none; }

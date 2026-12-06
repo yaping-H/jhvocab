@@ -758,7 +758,7 @@ const kkHtml = w => (w.kk ? `<div class="kk">[${esc(w.kk)}]</div>` : '');
 // 一直重複唸單字直到答題（被 Speech.stop 中斷就停）；slowAfterFirst：第二次起用 0.8 倍速
 async function loopWord(w, slowAfterFirst) {
   Speech.stop();
-  for (let k = 0; k < 15; k++) {
+  for (let k = 0; k < 10; k++) {
     if (!await Speech.word(w, slowAfterFirst && k > 0 ? 0.8 : 1)) return;
     if (!await Speech.wait(900)) return;
   }
@@ -884,14 +884,14 @@ function showSpell(w, fill = false) {
     <div class="zh">${esc(w.zh)}</div>
     <div class="center" style="margin-top:6px"><span class="pos">${esc(w.pos)}</span></div>
     <div class="boxes" id="bx"></div>
-    <div class="typed-hint" id="th">${fill ? (TOUCH ? '把空格的母音補上（點下面的字母）' : '把空格的母音補上（用鍵盤打字母）') : TOUCH ? '點下面的字母，拼出這個單字' : '直接用鍵盤打出英文字母'}</div>
+    <div class="typed-hint" id="th">${fill ? '選出空格裡的母音' : TOUCH ? '點下面的字母，拼出這個單字' : '直接用鍵盤打出英文字母'}</div>
     <div class="row" style="justify-content:center;margin-top:16px">
       <button class="btn" id="sp">🔊 再聽一次</button>
       <button class="btn ghost" id="hint">💡 提示一個字母</button>
       <button class="btn ghost" id="skip">跳過，下一個 →</button>
     </div>
     <div class="reveal" id="rv"></div>
-    ${TOUCH ? keyboardHtml() : ''}
+    ${fill ? '<div class="vopts" id="opts"></div>' : TOUCH ? keyboardHtml() : ''}
   </div>
   ${TOUCH ? '' : '<input type="password" id="keytrap" autocomplete="off" aria-hidden="true">'}`, { crumb: crumb() });
 
@@ -906,8 +906,28 @@ function showSpell(w, fill = false) {
       const ghost = !st && i === cur && wrongAt[i] >= 2 ? `<span class="ghost">${esc(c.toLowerCase())}</span>` : '';
       return `<div class="box ${st || ''} ${i === cur && !done ? 'cur' : ''}" data-i="${i}">${st ? esc(c) : ghost}</div>`;
     }).join('');
+    if (fill) {
+      // 母音填空：每一格只給 4 個字母選（正確的＋3 個其他母音）
+      const el = $('#opts');
+      if (done || cur === undefined) { el.innerHTML = ''; return; }
+      const opts = optsFor(cur), tried = wrongTried[cur] || new Set();
+      el.innerHTML = opts.map(c => `<button type="button" data-k="${c}" ${tried.has(c) ? 'disabled class="no"' : ''}>${c}</button>`).join('');
+    }
+  };
+  const optCache = {}, wrongTried = {};
+  const optsFor = i => {
+    if (optCache[i]) return optCache[i];
+    const right = target[i].toLowerCase();
+    const pool = shuffle([...(/[aeiouy]/.test(right) ? 'aeiou' : 'abcdefghijklmnopqrstuvwxyz')].filter(c => c !== right));
+    return (optCache[i] = shuffle([right, ...pool.slice(0, 3)]));
   };
   render();
+  if (fill) $('#opts').addEventListener('pointerdown', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    e.preventDefault();
+    typeChar(b.dataset.k);
+  });
   const trap = $('#keytrap');
   const focusTrap = () => { if (trap) trap.focus(); };
   focusTrap();
@@ -947,10 +967,11 @@ function showSpell(w, fill = false) {
     if (ch.toLowerCase() === target[i].toLowerCase()) { accept('ok'); return; }
     missed = true;
     wrongAt[i] = (wrongAt[i] || 0) + 1;
+    (wrongTried[i] = wrongTried[i] || new Set()).add(ch.toLowerCase());
     render();
     const box = $(`.box[data-i="${i}"]`);
     if (box) { box.classList.add('bad', 'shake'); }
-    $('#th').textContent = wrongAt[i] >= 2 ? '看一下淡淡的提示字母，再打一次' : '這個字母不對，再想想看';
+    $('#th').textContent = fill ? '不對喔，再選一次' : wrongAt[i] >= 2 ? '看一下淡淡的提示字母，再打一次' : '這個字母不對，再想想看';
   };
   $('#hint').onclick = () => { if (done) return; missed = true; accept('hint'); focusTrap(); };
   if (trap) trap.addEventListener('input', () => {
