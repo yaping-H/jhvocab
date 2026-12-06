@@ -40,15 +40,24 @@ function groupInfo(key) {
   key = String(key);
   if (/^\d+$/.test(key)) {
     const g = +key;
-    return { key, ids: groupWords(g).map(w => w.id), title: `第 ${g + 1} 組` };
+    return { key, ids: groupWords(g).map(w => w.id), title: `第 ${g + 1} 組`, short: `第 ${g + 1} 組` };
   }
   const [pub, b, n, gi] = key.split('-');
   const book = TEXTBOOKS[pub].books.find(x => x.b === +b);
   const les = book.lessons.find(l => l.n === +n);
   const chunks = chunkIds(les.ids);
-  return { key, ids: chunks[+gi], title: `${TEXTBOOKS[pub].name} ${book.name} ${les.title}（${+gi + 1}/${chunks.length}）` };
+  return { key, ids: chunks[+gi], title: `${TEXTBOOKS[pub].name} ${book.name} ${les.title}（${+gi + 1}/${chunks.length}）`, short: `${book.name} ${les.title}${chunks.length > 1 ? `（${+gi + 1}/${chunks.length}）` : ''}` };
 }
 function lessonGroupKeys(pub, b, les) { return chunkIds(les.ids).map((_, i) => `${pub}-${b}-${les.n}-${i}`); }
+// 上一組／下一組的代號（沒有就回傳 null）；課本模式會跨課、跨冊
+function neighborGroup(key, dir) {
+  key = String(key);
+  if (/^\d+$/.test(key)) { const g = +key + dir; return g >= 0 && g < GROUPS ? String(g) : null; }
+  const pub = key.split('-')[0];
+  const keys = allLessons(pub).flatMap(x => lessonGroupKeys(pub, x.book.b, x.les));
+  const i = keys.indexOf(key);
+  return i >= 0 && keys[i + dir] ? keys[i + dir] : null;
+}
 function allLessons(pub) {
   const out = [];
   for (const book of TEXTBOOKS[pub]?.books || []) for (const les of book.lessons) out.push({ book, les });
@@ -681,7 +690,12 @@ function startReview() {
 
 function stepsBar() {
   const names = session.kind === 'learn' ? STEP_NAMES : REVIEW_STEPS;
-  return `<div class="steps">${session.phases.map((p, i) => `<button class="${i < session.pi ? 'done' : i === session.pi ? 'on' : ''}" data-pi="${i}" title="跳到這一關">${names[p]}</button>`).join('')}</div>`;
+  let nav = '';
+  if (session.kind === 'learn') {
+    const prev = neighborGroup(session.group, -1), next = neighborGroup(session.group, 1);
+    nav = `<div class="gnav"><button class="btn ghost" data-go="${prev ?? ''}" ${prev === null ? 'disabled' : ''}>◀ 上一組</button><b>${esc(groupInfo(session.group).short)}</b><button class="btn ghost" data-go="${next ?? ''}" ${next === null ? 'disabled' : ''}>下一組 ▶</button></div>`;
+  }
+  return `${nav}<div class="steps">${session.phases.map((p, i) => `<button class="${i < session.pi ? 'done' : i === session.pi ? 'on' : ''}" data-pi="${i}" title="跳到這一關">${names[p]}</button>`).join('')}</div>`;
 }
 // 上方關卡列可以點：直接跳到那一關（例如閃卡看完想直接拼字）
 document.addEventListener('click', e => {
@@ -695,6 +709,18 @@ document.addEventListener('click', e => {
   Speech.stop();
   session.pi = i;
   enterPhase();
+}, true);
+// 上一組／下一組：直接換一組開始（目前這組沒做完就不記錄，不會算學會）
+document.addEventListener('click', e => {
+  const b = e.target.closest('.gnav button');
+  if (!b || b.disabled || !session || session.kind !== 'learn') return;
+  e.stopPropagation();
+  const k = b.dataset.go;
+  if (!k) return;
+  if (!/^\d+$/.test(k)) { const [pub, bk, n] = k.split('-'); S().lessons = { ...(S().lessons || {}), [pub]: `${bk}-${n}` }; Store.save(); }
+  Speech.stop();
+  startLearn(k);
+  toast(`換到${groupInfo(k).short}`, 1500);
 }, true);
 function crumb() {
   return session.kind === 'learn' ? `${session.title}・新單字` : '複習';
