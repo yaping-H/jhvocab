@@ -376,9 +376,18 @@ function spellChunks(word) {
   }
   return chunks;
 }
-// 單字一律整個字顯示（不分音節）；每個字母包成 span，播放時可以亮起來
-function wordHtml(word) {
-  return [...word].map((c, i) => (c === ' ' ? '<span class="ch sp"> </span>' : `<span class="ch" data-i="${i}">${esc(c)}</span>`)).join('');
+// 單字一律整個字連在一起顯示；閃卡（colored）用兩種顏色交替標出音節，例：beau·ti·ful
+function wordHtml(word, colored) {
+  const syl = {};
+  if (colored) {
+    const re = /[a-z]+/gi; let m, k = 0;
+    while ((m = re.exec(word))) {
+      let off = m.index;
+      for (const sg of syllabify(m[0])) { for (let i = 0; i < sg.length; i++) syl[off + i] = k % 2; off += sg.length; k++; }
+    }
+  }
+  return [...word].map((c, i) => (c === ' ' ? '<span class="ch sp"> </span>'
+    : `<span class="ch${syl[i] === 1 ? ' s1' : syl[i] === 0 ? ' s0' : ''}" data-i="${i}">${esc(c)}</span>`)).join('');
 }
 
 // 閃卡播放：英文唸 3 次 → 第 4 次唸中文＋英文（設定裡可改回拼字母）
@@ -388,7 +397,7 @@ async function playFlash(w, root) {
   const chars = $$('.ch[data-i]', root);
   const setDot = (k, cls) => dots[k] && (dots[k].className = cls);
   dots.forEach(d => (d.className = ''));
-  chars.forEach(c => (c.className = 'ch'));
+  chars.forEach(c => c.classList.remove('on', 'done'));
   for (let k = 0; k < 3; k++) {
     setDot(k, 'on');
     if (!await Speech.word(w)) return false;
@@ -758,7 +767,7 @@ const counter = () => `<div class="counter">${session.qi + 1} / ${session.queue.
 function showFlash(w) {
   screen(`${stepsBar()}${counter()}
   <div class="card center" id="fc">
-    <div class="word">${wordHtml(w.w)}</div>
+    <div class="word">${wordHtml(w.w, true)}</div>
     ${kkHtml(w)}
     <span class="pos">${esc(w.pos)}</span>
     <div class="zh">${esc(w.zh)}</div>
