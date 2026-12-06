@@ -1006,17 +1006,15 @@ function showSpell(w, fill = false) {
       // 母音填空：每一格只給 4 個字母選（正確的＋3 個其他母音）
       const el = $('#opts');
       if (done || cur === undefined) { el.innerHTML = ''; return; }
-      const opts = optsFor(cur), tried = wrongTried[cur] || new Set();
+      const opts = optsFor(), tried = wrongTried[cur] || new Set();
       el.innerHTML = opts.map(c => `<button type="button" data-k="${c}" ${tried.has(c) ? 'disabled class="no"' : ''}>${c}</button>`).join('');
     }
   };
   const optCache = {}, wrongTried = {};
-  const optsFor = i => {
-    if (optCache[i]) return optCache[i];
-    const right = target[i].toLowerCase();
-    const pool = shuffle([...(/[aeiouy]/.test(right) ? 'aeiou' : 'abcdefghijklmnopqrstuvwxyz')].filter(c => c !== right));
-    return (optCache[i] = shuffle([right, ...pool.slice(0, 3)]));
-  };
+  // 母音填空：按鈕固定是 a e i o u（位置永遠不變，連續點也不會點錯）；
+  // 少數沒有母音的字（要填 y 或其他字母）才把那個字母加在最後
+  const extra = [...new Set(letters.map(i => target[i].toLowerCase()).filter(c => !'aeiou'.includes(c)))];
+  const optsFor = () => [...'aeiou', ...extra];
   render();
   if (fill) $('#opts').addEventListener('pointerdown', e => {
     const b = e.target.closest('button');
