@@ -376,18 +376,9 @@ function spellChunks(word) {
   }
   return chunks;
 }
+// 單字一律整個字顯示（不分音節）；每個字母包成 span，播放時可以亮起來
 function wordHtml(word) {
-  const chunks = spellChunks(word);
-  const owner = {};
-  chunks.forEach((c, ci) => c.forEach(i => (owner[i] = ci)));
-  let html = '', open = -1;
-  [...word].forEach((c, i) => {
-    const ci = owner[i] ?? -1;
-    if (ci !== open) { if (open !== -1) html += '</span>'; if (ci !== -1) html += '<span class="chunk">'; open = ci; }
-    html += c === ' ' ? '<span class="ch sp"> </span>' : `<span class="ch" data-i="${i}">${esc(c)}</span>`;
-  });
-  if (open !== -1) html += '</span>';
-  return html;
+  return [...word].map((c, i) => (c === ' ' ? '<span class="ch sp"> </span>' : `<span class="ch" data-i="${i}">${esc(c)}</span>`)).join('');
 }
 
 // 閃卡播放：英文唸 3 次 → 第 4 次唸中文＋英文（設定裡可改回拼字母）

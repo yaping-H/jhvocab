@@ -90,7 +90,7 @@ main { max-width: 980px; margin: 0 auto; padding: 24px; }
   line-height: 1.25; margin: 8px 0; word-break: break-word;
 }
 .word .chunk { display: inline-block; margin: 0 .14em; }
-.word .ch { display: inline-block; transition: transform .08s, color .08s; border-radius: 8px; padding: 0 1px; }
+.word .ch { display: inline-block; transition: transform .08s, color .08s; border-radius: 6px; padding: 0; }
 .word .ch.sp { width: .4em; }
 .word .ch.on { color: #fff; background: var(--hi); transform: scale(1.18); }
 .word .ch.done { color: var(--brand-dark); }
