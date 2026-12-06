@@ -306,13 +306,14 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
 
 /* 開始前篩選 */
 .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pick { display: flex; align-items: center; gap: 10px; text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 10px; font-size: 16px; line-height: 1.3; touch-action: manipulation; }
+.pick { display: flex; align-items: center; gap: 10px; text-align: left; border: 2px solid #b9d0fb; background: #eaf2ff; border-radius: 12px; padding: 8px 10px; font-size: 16px; line-height: 1.3; touch-action: manipulation; }
 .pick .pk-w { flex: 1; min-width: 0; }
 .pick .pk-w .muted { font-size: 14px; }
-.pick .pk-mark { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
-.pick.known { background: var(--good-bg); border-color: #bfe6cd; }
-.pick.known .pk-mark { background: var(--good); border-color: var(--good); }
-.pick.known b { text-decoration: line-through; color: var(--muted); }
+.pick .pk-mark { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid #b9d0fb; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+.pick.known { background: #eceef2; border-color: #d5d9e1; }
+.pick.known .pk-mark { background: #8a93a5; border-color: #8a93a5; }
+.pick.known b { text-decoration: line-through; color: #9aa1b0; }
+.pick.known .muted { color: #a8aebb; }
 @media (max-width: 700px) {
   .picks { gap: 6px; }
   .pick { padding: 6px 8px; font-size: 15px; gap: 6px; }

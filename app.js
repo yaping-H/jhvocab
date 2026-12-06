@@ -695,18 +695,18 @@ function showPick() {
     $('#pk').innerHTML = all.map(id => {
       const w = BY_ID.get(id), k = known.has(id), st = wordStatus(id);
       return `<button class="pick ${k ? 'known' : ''}" data-id="${id}">
-        <span class="pk-mark">${k ? '✓' : ''}</span>
+        <span class="pk-mark">${k ? '✕' : ''}</span>
         <span class="pk-w"><b>${esc(w.w)}</b>${w.kk ? ` <span class="kk-inline">[${esc(w.kk)}]</span>` : ''}<br><span class="muted">${esc(w.zh)}</span></span>
         ${st !== 'new' ? `<span class="st ${st}">${label[st]}</span>` : ''}
       </button>`;
     }).join('');
     $('#pkGo').textContent = left ? `開始練習這 ${left} 個字 →` : '全部都會了，下一組 →';
-    $('#pkInfo').textContent = known.size ? `已勾掉 ${known.size} 個會的字` : '';
+    $('#pkInfo').textContent = known.size ? `已打 ✕ ${known.size} 個會的字` : '';
   };
   screen(`${stepsBar(true)}
   <div class="card">
     <h3 style="margin:0 0 4px">先看看這 ${all.length} 個字</h3>
-    <p class="muted small" style="margin:0 0 10px">很熟的字點一下劃掉 ✓，只練剩下的。劃掉的字明天會抽考拼字。</p>
+    <p class="muted small" style="margin:0 0 10px">很熟的字點一下打 ✕（變灰色），只練有顏色的字。打 ✕ 的字明天會抽考拼字。</p>
     <div class="picks" id="pk"></div>
     <div class="row pk-go" style="justify-content:space-between;margin-top:12px">
       <span class="muted small" id="pkInfo"></span>
