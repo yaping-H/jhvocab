@@ -6,7 +6,16 @@ const CORE_CACHE = 'core-' + VERSION;
 const AUDIO_CACHE = 'audio';           // 音檔包檔名含內容雜湊，可跨版本保留
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CORE_CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  // 加上 ?v=版本 繞過 GitHub 的 CDN 快取，確保拿到這一版的檔案；存的時候用原本的網址
+  e.waitUntil((async () => {
+    const c = await caches.open(CORE_CACHE);
+    await Promise.all(CORE.map(async u => {
+      const res = await fetch(new Request(u + (u.includes('?') ? '&' : '?') + 'v=' + VERSION, { cache: 'reload' }));
+      if (!res.ok) throw new Error(u + ' ' + res.status);
+      await c.put(u, res);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
