@@ -1,0 +1,41 @@
+// 自動產生（tools/build_pwa.py）：離線快取
+const VERSION = '92d4332f89';
+const CORE = ["./", "index.html", "app.js", "style.css", "words.js", "textbooks.js", "audio_index.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const PACKS = ["audio/p0_833a17ab.bin", "audio/p1_899a0913.bin", "audio/p2_3e3a72bf.bin", "audio/p3_4319467b.bin", "audio/p4_a3265d58.bin", "audio/p5_e39512b4.bin", "audio/p6_38ffcf56.bin", "audio/p7_371acd6e.bin", "audio/p8_e55660bf.bin", "audio/p9_e54174d4.bin", "audio/p10_5d69ad6e.bin", "audio/p11_f72f31c9.bin", "audio/p12_912c9543.bin"];
+const CORE_CACHE = 'core-' + VERSION;
+const AUDIO_CACHE = 'audio';           // 音檔包檔名含內容雜湊，可跨版本保留
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CORE_CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('core-') && k !== CORE_CACHE) await caches.delete(k);
+    const ac = await caches.open(AUDIO_CACHE);
+    const keep = new Set(PACKS.map(p => new URL(p, self.registration.scope).href));
+    for (const req of await ac.keys()) if (!keep.has(req.url)) await ac.delete(req);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.includes('/audio/')) {
+    e.respondWith((async () => {
+      const ac = await caches.open(AUDIO_CACHE);
+      const hit = await ac.match(e.request);
+      if (hit) return hit;
+      const res = await fetch(e.request);
+      if (res.ok) await ac.put(e.request, res.clone());
+      return res;
+    })());
+    return;
+  }
+  e.respondWith((async () => {
+    const c = await caches.open(CORE_CACHE);
+    const hit = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' ? await c.match('index.html') : null);
+    return hit || fetch(e.request);
+  })());
+});
