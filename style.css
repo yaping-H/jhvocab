@@ -255,3 +255,4 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
   .btn.big { font-size: 19px; padding: 14px 22px; }
 }
 @media (max-width: 380px) { .word { font-size: 40px; } }
+@media (hover: none) and (pointer: coarse) { .choice .k { display: none; } }
