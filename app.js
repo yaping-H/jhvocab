@@ -808,7 +808,7 @@ function showChoice(w, mode) {
   const opts = shuffle([w, ...distractors(w, 3, mode)]);
   const label = x => (mode === 'zh' ? x.zh : x.w);
   const prompt = mode === 'zh'
-    ? `<div class="prompt-word">${esc(w.w)}</div><div class="center"><button class="btn ghost" id="sp">🔊</button></div><p class="center muted">選出正確的中文意思</p>`
+    ? `<div class="prompt-word">${esc(w.w)}</div>${kkHtml(w)}<div class="center"><button class="btn ghost" id="sp">🔊</button></div><p class="center muted">選出正確的中文意思</p>`
     : `<div class="zh" style="font-size:40px;font-weight:600">${esc(w.zh)}</div><div class="center" style="margin-top:4px"><span class="pos">${esc(w.pos)}</span></div><button class="speaker" id="sp" title="再聽一次">🔊</button><p class="center muted">聽發音，選出正確的英文單字</p>`;
   screen(`${stepsBar()}${counter()}
   <div class="card">
