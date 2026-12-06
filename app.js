@@ -167,7 +167,7 @@ const Offline = {
   },
   paint() {
     const el = $('#offline');
-    if (!el) return;
+    if (!el || !this.total) return;
     el.innerHTML = this.ok ? '✓ 已可離線使用（沒網路也能練）'
       : !this.running ? '語音還沒下載完（可能沒網路），下次連網打開會繼續下載'
       : `下載語音中，請保持連網… ${Math.round(this.done / Math.max(1, this.total) * 100)}%`;
