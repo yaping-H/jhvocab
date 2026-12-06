@@ -1,5 +1,5 @@
 // 自動產生（tools/build_pwa.py）：離線快取
-const VERSION = '61bc7260aa';
+const VERSION = '2466e14643';
 const CORE = ["./", "index.html", "app.js", "style.css", "words.js", "textbooks.js", "audio_index.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 const PACKS = ["audio/p0_833a17ab.bin", "audio/p1_899a0913.bin", "audio/p2_3e3a72bf.bin", "audio/p3_4319467b.bin", "audio/p4_a3265d58.bin", "audio/p5_e39512b4.bin", "audio/p6_38ffcf56.bin", "audio/p7_371acd6e.bin", "audio/p8_e55660bf.bin", "audio/p9_e54174d4.bin", "audio/p10_5d69ad6e.bin", "audio/p11_f72f31c9.bin", "audio/p12_912c9543.bin"];
 const CORE_CACHE = 'core-' + VERSION;

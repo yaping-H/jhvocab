@@ -134,6 +134,7 @@ main { max-width: 980px; margin: 0 auto; padding: 24px; }
 .box.ok { color: var(--good); border-bottom-color: var(--good); }
 .box.hint { color: var(--warn); border-bottom-color: var(--warn); }
 .box.bad { background: var(--bad-bg); border-bottom-color: var(--bad); }
+.box.given { color: var(--ink); background: transparent; border-bottom-color: #d6dbe6; }
 .box .ghost { color: #c4cbd9; }
 .box.fixed { background: transparent; border-bottom-color: transparent; width: 24px; }
 .box.gap { background: transparent; border-bottom-color: transparent; width: 22px; }
