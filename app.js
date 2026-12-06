@@ -154,10 +154,11 @@ const Offline = {
     const list = window.AUDIO_PACKS;
     this.total = list.length; this.done = 0;
     for (let i = 0; i < list.length; i++) {
-      for (let k = 0; k < 3; k++) {
-        try { await Packs.get(i); break; } catch (e) { await sleep(3000); }
+      let ok = false;
+      for (let k = 0; k < 3 && !ok; k++) {
+        try { await Packs.get(i); ok = true; } catch (e) { await sleep(3000); }
       }
-      this.done++;
+      if (ok) this.done++;
       this.paint();
     }
     this.ok = this.done === this.total;
@@ -168,6 +169,7 @@ const Offline = {
     const el = $('#offline');
     if (!el) return;
     el.innerHTML = this.ok ? '✓ 已可離線使用（沒網路也能練）'
+      : !this.running ? '語音還沒下載完（可能沒網路），下次連網打開會繼續下載'
       : `下載語音中，請保持連網… ${Math.round(this.done / Math.max(1, this.total) * 100)}%`;
     el.className = 'offline ' + (this.ok ? 'ok' : '');
   },
