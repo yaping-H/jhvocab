@@ -530,20 +530,18 @@ function showHome() {
   <div class="stack">
     <div class="modes">${tabs.map(([k, label]) => `<button class="mode ${k === m ? 'on' : ''}" data-m="${k}">${label}</button>`).join('')}</div>
     ${m === 'M' ? '' : pickBar(m)}
+    <button class="action learn-main" id="goLearn" ${gi ? '' : 'disabled'}>
+      <h3>▶ ${learned ? '繼續學習' : '開始學習'}${gi ? `：${esc(gi.title)}` : ''}</h3>
+      <p>${gi ? esc(gw.map(w => w.w).slice(0, 5).join('、')) + ` …（${gw.length} 字）` : '這個範圍都學完了！'}</p>
+    </button>
+    <button class="action ${due ? 'hot' : ''}" id="goReview" ${due ? '' : 'disabled'}>
+      <h3>🔁 複習 ${due ? `（${Math.min(due, REVIEW_BATCH)} 字）` : ''}</h3>
+      <p>${due ? `聽發音、看中文，拼出單字。今天還有 ${due} 個字到期。` : '今天沒有要複習的字，太棒了！'}</p>
+    </button>
     <div class="stats">
       <div class="stat"><b>${learned}</b><span>已學過 / 共 ${TOTAL} 字</span><div class="bar"><i style="width:${(learned / TOTAL * 100).toFixed(1)}%"></i></div></div>
       <div class="stat"><b>${mastered}</b><span>已熟練（拼得出來，而且記得住）</span><div class="bar"><i style="width:${(mastered / TOTAL * 100).toFixed(1)}%"></i></div></div>
       <div class="stat"><b>${due}</b><span>今天要複習的字</span></div>
-    </div>
-    <div class="actions">
-      <button class="action ${due ? 'hot' : ''}" id="goReview" ${due ? '' : 'disabled'}>
-        <h3>🔁 複習 ${due ? `（${Math.min(due, REVIEW_BATCH)} 字）` : ''}</h3>
-        <p>${due ? `聽發音、看中文，拼出單字。今天還有 ${due} 個字到期。` : '今天沒有要複習的字，太棒了！'}</p>
-      </button>
-      <button class="action ${!due && gi ? 'hot' : ''}" id="goLearn" ${gi ? '' : 'disabled'}>
-        <h3>✨ 學新單字${gi ? `：${esc(gi.title)}` : ''}</h3>
-        <p>${gi ? esc(gw.map(w => w.w).slice(0, 5).join('、')) + ` …（${gw.length} 字）` : '這個範圍都學完了！'}</p>
-      </button>
     </div>
     <div class="row">
       ${m === 'M' ? '<button class="btn ghost" id="goGroups">📚 選擇組別</button>' : ''}

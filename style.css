@@ -402,3 +402,14 @@ table.words .zh-cell { word-break: break-word; }
   table.words .pos-cell { display: none; }
   table.words td { vertical-align: top; }
 }
+
+/* 首頁：「繼續學習」主要按鈕放在選課下面 */
+.action { width: 100%; min-height: 0; }
+.action.learn-main { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 4px 14px rgba(37, 99, 235, .25); }
+.action.learn-main p { color: rgba(255, 255, 255, .88); }
+.action.learn-main:hover, .action.learn-main:hover:not(.hot) { border-color: var(--brand); filter: brightness(1.05); }
+.action.learn-main:disabled { background: var(--card); color: var(--ink, inherit); box-shadow: none; }
+.action.learn-main:disabled p { color: var(--muted); }
+#goReview:disabled { padding: 10px 16px; }
+#goReview:disabled h3 { font-size: 16px; display: inline; margin-right: 8px; }
+#goReview:disabled p { display: inline; font-size: 14px; }
