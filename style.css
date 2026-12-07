@@ -323,3 +323,15 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
 }
 .pk-go { position: sticky; bottom: 0; background: var(--card); padding: 8px 0 max(4px, env(safe-area-inset-bottom)); }
 @media (max-width: 700px) { .pk-go { flex-wrap: nowrap; } .pk-go .btn { flex: none; } }
+
+/* CNN 例句（影片原句） */
+.ex { margin: 12px auto 0; max-width: 640px; text-align: left; background: var(--bg); border-radius: 12px; padding: 10px 14px; line-height: 1.45; }
+.ex-en { font-size: 17px; }
+.ex-en b { color: var(--brand); }
+.ex-zh { font-size: 15px; color: var(--muted); margin-top: 4px; }
+@media (max-width: 700px) { .ex { margin-top: 8px; padding: 8px 10px; } .ex-en { font-size: 15px; } .ex-zh { font-size: 13px; } }
+/* 多了 CNN 分頁：手機上四個分頁擠在一行 */
+@media (max-width: 700px) {
+  .modes:has(> .mode:nth-child(4)) .mode { white-space: nowrap; padding: 10px 2px; font-size: 13px; }
+  .mode[data-m="C"] { flex: .6; }
+}

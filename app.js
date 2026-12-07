@@ -9,8 +9,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const BASE = window.WORDS;                                   // 會考 2000（總複習）
 const WORDS = BASE.concat(window.EXTRA_WORDS || []);          // ＋課本才有的字
-const BY_ID = new Map(WORDS.map(w => [w.id, w]));
 const TEXTBOOKS = window.TEXTBOOKS || {};                     // 康軒 K、翰林 H
+// CNN：影片跟讀收集的字（cnn.js，編號 10001 起），另外放，不算進會考／課本的字數
+const CNN_WORDS = (window.CNN && window.CNN.words) || [];
+const isCnn = id => id >= 10001;
+if (window.CNN && window.CNN.lessons && window.CNN.lessons.length) TEXTBOOKS.C = { name: 'CNN', books: [{ b: 1, name: 'CNN', lessons: window.CNN.lessons }] };
+const BY_ID = new Map(WORDS.concat(CNN_WORDS).map(w => [w.id, w]));
+const tbLabel = m => (m === 'C' ? 'CNN 影片單字' : TEXTBOOKS[m].name + '版課本');
 const GROUP_SIZE = 10;
 const GROUPS = Math.ceil(BASE.length / GROUP_SIZE);
 const REVIEW_BATCH = 10;
@@ -46,6 +51,7 @@ function groupInfo(key) {
   const book = TEXTBOOKS[pub].books.find(x => x.b === +b);
   const les = book.lessons.find(l => l.n === +n);
   const chunks = chunkIds(les.ids);
+  if (pub === 'C') return { key, ids: chunks[+gi], title: `CNN ${les.title}${chunks.length > 1 ? `（${+gi + 1}/${chunks.length}）` : ''}`, short: `CNN 第 ${les.n} 部${chunks.length > 1 ? `（${+gi + 1}/${chunks.length}）` : ''}` };
   return { key, ids: chunks[+gi], title: `${TEXTBOOKS[pub].name} ${book.name} ${les.title}（${+gi + 1}/${chunks.length}）`, short: `${book.name} ${les.title}${chunks.length > 1 ? `（${+gi + 1}/${chunks.length}）` : ''}` };
 }
 function lessonGroupKeys(pub, b, les) { return chunkIds(les.ids).map((_, i) => `${pub}-${b}-${les.n}-${i}`); }
@@ -111,7 +117,7 @@ function wordStatus(id) {
 function dueIds() {
   const t = today();
   return Object.entries(Store.data.words)
-    .filter(([, r]) => r.d <= t)
+    .filter(([id, r]) => r.d <= t && BY_ID.has(+id))
     .sort((a, b) => a[1].d - b[1].d || a[1].b - b[1].b)
     .map(([id]) => +id);
 }
@@ -491,22 +497,26 @@ $('#homeBtn').onclick = () => {
 
 /* ---------------- 首頁 ---------------- */
 function showHome() {
-  const words = Store.data.words;
+  const m0 = mode();
+  // 字數統計：CNN 分頁只算 CNN 的字，其他分頁不算 CNN 的字
+  const inScope = id => (m0 === 'C') === isCnn(+id);
+  const words = Object.fromEntries(Object.entries(Store.data.words).filter(([id]) => inScope(id)));
   const learned = Object.keys(words).length;
   const mastered = Object.values(words).filter(r => r.b >= MASTER_BOX).length;
   const due = dueIds().length;
+  const TOTAL = m0 === 'C' ? CNN_WORDS.length : WORDS.length;
   const g = nextGroup();
   const day = Store.data.days[today()] || { learn: 0, review: 0 };
   const gi = g !== null ? groupInfo(g) : null;
   const gw = gi ? gi.ids.map(id => BY_ID.get(id)) : [];
   const m = mode();
-  const tabs = [['M', '會考 2000 字'], ...Object.entries(TEXTBOOKS).map(([k, v]) => [k, v.name + '版課本'])];
+  const tabs = [['M', '會考 2000 字'], ...Object.keys(TEXTBOOKS).map(k => [k, k === 'C' ? 'CNN' : TEXTBOOKS[k].name + '版課本'])];
   screen(`
   <div class="stack">
     <div class="modes">${tabs.map(([k, label]) => `<button class="mode ${k === m ? 'on' : ''}" data-m="${k}">${label}</button>`).join('')}</div>
     <div class="stats">
-      <div class="stat"><b>${learned}</b><span>已學過 / 共 ${WORDS.length} 字</span><div class="bar"><i style="width:${(learned / WORDS.length * 100).toFixed(1)}%"></i></div></div>
-      <div class="stat"><b>${mastered}</b><span>已熟練（拼得出來，而且記得住）</span><div class="bar"><i style="width:${(mastered / WORDS.length * 100).toFixed(1)}%"></i></div></div>
+      <div class="stat"><b>${learned}</b><span>已學過 / 共 ${TOTAL} 字</span><div class="bar"><i style="width:${(learned / TOTAL * 100).toFixed(1)}%"></i></div></div>
+      <div class="stat"><b>${mastered}</b><span>已熟練（拼得出來，而且記得住）</span><div class="bar"><i style="width:${(mastered / TOTAL * 100).toFixed(1)}%"></i></div></div>
       <div class="stat"><b>${due}</b><span>今天要複習的字</span></div>
     </div>
     <div class="actions">
@@ -520,7 +530,7 @@ function showHome() {
       </button>
     </div>
     <div class="row">
-      <button class="btn ghost" id="goGroups">📚 ${m === 'M' ? '選擇組別' : '選擇年級和課次'}</button>
+      <button class="btn ghost" id="goGroups">📚 ${m === 'M' ? '選擇組別' : m === 'C' ? '選擇影片' : '選擇年級和課次'}</button>
       <button class="btn ghost" id="goList">🔍 單字表</button>
       <button class="btn ghost" id="goSettings">⚙️ 設定</button>
       <span class="muted small" style="margin-left:auto">今天：新學 ${day.learn} 字、複習 ${day.review} 字</span>
@@ -549,7 +559,9 @@ function showLessons() {
         const cur = (S().lessons || {})[m] === `${book.b}-${les.n}`;
         return `<button class="grp ${done ? 'done' : ''} ${cur ? 'next' : ''}" data-b="${book.b}" data-n="${les.n}"><b>${esc(les.title)} ${done ? '✓' : ''}</b>${p.total} 字・已學 ${p.learned}</button>`;
       }).join('')}</div></div>`).join('');
-  screen(`<div class="stack"><h2>${esc(tb.name)}版：選擇年級和課次</h2><p class="muted small">選學校現在上到的那一課，之後「學新單字」就會從這一課開始，學完自動接下一課。</p>${html}</div>`, { crumb: tb.name + '版課本' });
+  const head = m === 'C' ? '<h2>CNN 影片單字：選擇影片</h2><p class="muted small">每部影片收集的字放在一起。選一部影片，之後「學新單字」就從這裡開始，學完自動接下一部。</p>'
+    : `<h2>${esc(tb.name)}版：選擇年級和課次</h2><p class="muted small">選學校現在上到的那一課，之後「學新單字」就會從這一課開始，學完自動接下一課。</p>`;
+  screen(`<div class="stack">${head}${m === 'C' ? html.replace(/<h3[^>]*>CNN<\/h3>/, '') : html}</div>`, { crumb: tbLabel(m) });
   $$('.grp').forEach(b => (b.onclick = () => showLesson(m, +b.dataset.b, +b.dataset.n)));
   const cur = $('.grp.next'); if (cur) cur.scrollIntoView({ block: 'center' });
 }
@@ -563,11 +575,11 @@ function showLesson(m, b, n) {
   }).join('');
   const st = { new: '未學', learn: '學習中', master: '已熟練' };
   screen(`<div class="stack">
-    <div class="row"><h2 style="margin:0">${esc(tb.name)} ${esc(book.name)} ${esc(les.title)}</h2><button class="btn ghost" id="back" style="margin-left:auto">← 其他課次</button></div>
+    <div class="row"><h2 style="margin:0">${m === 'C' ? 'CNN：' + esc(les.title) : `${esc(tb.name)} ${esc(book.name)} ${esc(les.title)}`}</h2><button class="btn ghost" id="back" style="margin-left:auto">← 其他${m === 'C' ? '影片' : '課次'}</button></div>
     <p class="muted small">已設為目前進度。這一課共 ${les.ids.length} 個字，分成 ${keys.length} 組；點一組開始學。</p>
     <div class="grid-groups" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${groupsHtml}</div>
     <div class="card" style="padding:0"><table class="words"><tbody id="lw">${les.ids.map(id => { const w = BY_ID.get(id), s2 = wordStatus(id); return `<tr data-id="${id}" style="cursor:pointer"><td><b>${esc(w.w)}</b> 🔊</td><td class="kk-inline">${w.kk ? '[' + esc(w.kk) + ']' : ''}</td><td class="muted">${esc(w.pos)}</td><td>${esc(w.zh)}</td><td><span class="st ${s2}">${st[s2]}</span></td></tr>`; }).join('')}</tbody></table></div>
-  </div>`, { crumb: tb.name + '版課本' });
+  </div>`, { crumb: tbLabel(m) });
   $('#back').onclick = showLessons;
   $$('.grp').forEach(x => (x.onclick = () => startLearn(x.dataset.k)));
   $('#lw').onclick = e => { const tr = e.target.closest('tr'); if (tr) { Speech.stop(); Speech.word(BY_ID.get(+tr.dataset.id)); } };
@@ -596,7 +608,7 @@ function showList() {
   const label = { new: '未學', learn: '學習中', master: '已熟練' };
   const render = () => {
     const q = $('#q').value.trim().toLowerCase(), f = $('#f').value;
-    const rows = WORDS.filter(w => (!q || w.w.toLowerCase().includes(q) || w.zh.includes(q)) && (!f || wordStatus(w.id) === f));
+    const rows = (mode() === 'C' ? CNN_WORDS : WORDS).filter(w => (!q || w.w.toLowerCase().includes(q) || w.zh.includes(q)) && (!f || wordStatus(w.id) === f));
     $('#tb').innerHTML = rows.map(w => { const st = wordStatus(w.id); return `<tr data-id="${w.id}" style="cursor:pointer"><td class="muted">${w.id}</td><td><b>${esc(w.w)}</b> 🔊</td><td class="kk-inline">${w.kk ? '[' + esc(w.kk) + ']' : ''}</td><td class="muted">${esc(w.pos)}</td><td>${esc(w.zh)}</td><td><span class="st ${st}">${label[st]}</span></td></tr>`; }).join('');
   };
   $('#q').oninput = render; $('#f').onchange = render;
@@ -851,6 +863,13 @@ function showItem() {
   else showSpell(w);
 }
 const kkHtml = w => (w.kk ? `<div class="kk">[${esc(w.kk)}]</div>` : '');
+// CNN 例句（影片原句＋中文翻譯），單字本身標粗體；只在看得到答案的時候顯示
+function exHtml(w) {
+  if (!w.ex) return '';
+  const f = (w.form || w.w).replace(/[^a-z]/gi, '');
+  const en = f ? esc(w.ex).replace(new RegExp(`\\b(${f})\\b`, 'i'), '<b>$1</b>') : esc(w.ex);
+  return `<div class="ex"><div class="ex-en">${en}</div>${w.exzh ? `<div class="ex-zh">${esc(w.exzh)}</div>` : ''}</div>`;
+}
 // 一直重複唸單字直到答題（被 Speech.stop 中斷就停）；slowAfterFirst：第二次起用 0.8 倍速
 async function loopWord(w, slowAfterFirst) {
   Speech.stop();
@@ -869,6 +888,7 @@ function showFlash(w) {
     ${kkHtml(w)}
     <span class="pos">${esc(w.pos)}</span>
     <div class="zh">${esc(w.zh)}</div>
+    ${exHtml(w)}
     <div class="dots"><i></i><i></i><i></i><i></i></div>
     <div class="row" style="justify-content:center;margin-top:26px">
       <button class="btn" id="again">🔊 再聽一次</button>
@@ -888,7 +908,7 @@ function showFlash(w) {
 /* 選擇題：zh = 看英文選中文；listen = 聽發音選英文 */
 function distractors(w, n, mode) {
   const parts = new Set(w.zh.split('；'));
-  const pool = shuffle(WORDS.filter(x => x.id !== w.id && x.w.toLowerCase() !== w.w.toLowerCase() && !x.zh.split('；').some(z => parts.has(z))));
+  const pool = shuffle((isCnn(w.id) ? CNN_WORDS.concat(WORDS) : WORDS).filter(x => x.id !== w.id && x.w.toLowerCase() !== w.w.toLowerCase() && !x.zh.split('；').some(z => parts.has(z))));
   const pref = mode === 'zh'
     ? pool.filter(x => x.pos === w.pos)
     : pool.filter(x => x.w[0].toLowerCase() === w.w[0].toLowerCase() && Math.abs(x.w.length - w.w.length) <= 3);
@@ -959,9 +979,11 @@ const keyboardHtml = () => `<div class="kbd">${['qwertyuiop', 'asdfghjkl', 'zxcv
 
 /* 拼字：聽英文＋看中文 → 打出拼字，每個字母即時對錯 */
 // fill = 母音填空：只空出母音 a e i o u（沒有母音的字空 y；都沒有就空第一個字母），其他字母直接給
-function blankIdx(word) {
+function blankIdx(word, max = 0) {
   const all = [...word].map((c, i) => (isLetter(c) ? i : -1)).filter(i => i >= 0);
   let b = all.filter(i => /[aeiou]/i.test(word[i]));
+  // max：最多挖幾格（CNN 的字比較長，最多 4 格，平均分散在整個字裡）
+  if (max && b.length > max) b = Array.from({ length: max }, (_, k) => b[Math.round(k * (b.length - 1) / (max - 1))]);
   if (!b.length) b = all.filter(i => /y/i.test(word[i]));
   if (!b.length) b = all.slice(0, 1);
   return b;
@@ -969,7 +991,7 @@ function blankIdx(word) {
 function showSpell(w, fill = false) {
   const target = w.w;
   const qtype = fill ? 'fill' : 'spell';
-  const letters = fill ? blankIdx(target) : [...target].map((c, i) => (isLetter(c) ? i : -1)).filter(i => i >= 0);
+  const letters = fill ? blankIdx(target, isCnn(w.id) ? 4 : 0) : [...target].map((c, i) => (isLetter(c) ? i : -1)).filter(i => i >= 0);
   const blank = new Set(letters);
   let pos = 0;                 // letters 的索引
   let missed = false, done = false;
