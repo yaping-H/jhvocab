@@ -672,7 +672,7 @@ function showSettings() {
 
 /* ---------------- 學習流程 ---------------- */
 // 每一個「關卡」：flash 閃卡、zh 英選中、listen 聽音選字、spell 拼字
-const STEP_NAMES = { flash: '① 閃卡', zh: '② 看英文選中文', listen: '③ 聽音選單字', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字', retry: '⑦ 錯題再練' };
+const STEP_NAMES = { flash: '① 閃卡', listen: '② 聽音選單字', zh: '③ 看英文選中文', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字', retry: '⑦ 錯題再練' };
 const REVIEW_STEPS = { spell: '① 聽寫拼字', reflash: '② 看錯的字', retry: '③ 再拼一次' };
 
 function startLearn(key) {
@@ -680,7 +680,7 @@ function startLearn(key) {
   const ids = info.ids;
   session = {
     kind: 'learn', group: info.key, title: info.title, ids,
-    phases: ['flash', 'zh', 'listen', 'fill', 'cons', 'spell', 'retry'],
+    phases: ['flash', 'listen', 'zh', 'fill', 'cons', 'spell', 'retry'],
     pi: 0, queue: [], qi: 0,
     mistakes: new Map(), // id -> Set(錯過的題型)
     spellClean: new Map(), // id -> 第一次拼字是否全對
@@ -827,9 +827,9 @@ function enterPhase() {
     const q = [];
     for (const [id, types] of session.mistakes) {
       // 錯過的題型都再做一次；拼字放最後
-      for (const t of ['zh', 'listen', 'fill', 'cons', 'spell']) if (types.has(t)) q.push({ id, type: t });
+      for (const t of ['listen', 'zh', 'fill', 'cons', 'spell']) if (types.has(t)) q.push({ id, type: t });
     }
-    const ord = t => ({ fill: 1, cons: 2, spell: 3 }[t] || 0);
+    const ord = t => ({ zh: 0.5, fill: 1, cons: 2, spell: 3 }[t] || 0);
     session.queue = shuffle(q).sort((a, b) => ord(a.type) - ord(b.type));
     session.retryMiss = new Map();
   }
