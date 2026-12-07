@@ -890,8 +890,9 @@ function showFlash(w) {
     <div class="zh">${esc(w.zh)}</div>
     ${exHtml(w)}
     <div class="dots"><i></i><i></i><i></i><i></i></div>
-    <div class="row" style="justify-content:center;margin-top:26px">
-      <button class="btn" id="again">🔊 再聽一次</button>
+    <div class="row flash-btns" style="justify-content:center;margin-top:26px">
+      <button class="btn ghost" id="prev" ${session.qi === 0 ? 'disabled' : ''}>← 上一個</button>
+      <button class="btn" id="again">🔊 再聽</button>
       <button class="btn primary" id="next">下一個 →</button>
     </div>
     <p class="muted small" style="margin-top:14px">${S().spellLetters ? '先聽三次，第四次一個字母一個字母拼出來。可以跟著唸！' : '先聽三次英文，第四次唸中文再唸英文。可以跟著唸！'}</p>
@@ -901,7 +902,10 @@ function showFlash(w) {
   const play = () => playFlash(w, fc).then(ok => ok && Speech.wait(500)).then(ok => ok && nextItem());
   $('#again').onclick = play;
   $('#next').onclick = () => nextItem();
-  setKeys(e => { if (e.key === 'Enter' || e.key === 'ArrowRight') nextItem(); else if (e.key === ' ') { e.preventDefault(); play(); } });
+  // 回上一個字（閃卡才有）
+  const prev = () => { if (session.qi > 0) { session.qi--; showItem(); } };
+  $('#prev').onclick = prev;
+  setKeys(e => { if (e.key === 'Enter' || e.key === 'ArrowRight') nextItem(); else if (e.key === 'ArrowLeft') prev(); else if (e.key === ' ') { e.preventDefault(); play(); } });
   play();
 }
 

@@ -335,3 +335,4 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
   .modes:has(> .mode:nth-child(4)) .mode { white-space: nowrap; padding: 10px 2px; font-size: 13px; }
   .mode[data-m="C"] { flex: .6; }
 }
+@media (max-width: 700px) { .flash-btns { flex-wrap: nowrap; gap: 8px; } .flash-btns .btn { padding: 11px 12px; font-size: 16px; white-space: nowrap; } }
