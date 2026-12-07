@@ -355,3 +355,4 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
 }
 .zh-edit { border: none; background: none; font-size: .6em; padding: 4px 6px; margin-left: 4px; vertical-align: middle; opacity: .55; touch-action: manipulation; }
 .zh-edit:active { opacity: 1; }
+.btn.primary-soft { background: #fff3d6; color: #9a6400; }

@@ -913,7 +913,7 @@ function showFlash(w) {
     <div class="dots"><i></i><i></i><i></i><i></i></div>
     <div class="row flash-btns" style="justify-content:center;margin-top:26px">
       <button class="btn ghost" id="prev" ${session.qi === 0 ? 'disabled' : ''}>← 上一個</button>
-      <button class="btn" id="again">🔊 再聽</button>
+      <button class="btn" id="again">⏸ 暫停</button>
       <button class="btn primary" id="next">下一個 →</button>
     </div>
     ${exHtml(w)}
@@ -921,14 +921,22 @@ function showFlash(w) {
   </div>`, { crumb: crumb() });
   const fc = $('#fc');
   // 四次念完自動跳下一個字
-  const play = () => playFlash(w, fc).then(ok => ok && Speech.wait(500)).then(ok => ok && nextItem());
-  $('#again').onclick = play;
+  // 中間的按鈕：播放中是「⏸ 暫停」（停止唸、不會自動跳下一個），暫停後變「▶ 繼續」（從頭再唸一輪）
+  let playing = false;
+  const btn = () => { $('#again').textContent = playing ? '⏸ 暫停' : '▶ 繼續'; $('#again').classList.toggle('primary-soft', !playing); };
+  const play = () => {
+    playing = true; btn();
+    const me = playFlash(w, fc).then(ok => ok && Speech.wait(500)).then(ok => { if (ok) nextItem(); });
+    return me;
+  };
+  const pause = () => { Speech.stop(); playing = false; btn(); };
+  $('#again').onclick = () => (playing ? pause() : play());
   $('#next').onclick = () => nextItem();
   $('#zhEdit').onclick = () => editZh(w);
   // 回上一個字（閃卡才有）
   const prev = () => { if (session.qi > 0) { session.qi--; showItem(); } };
   $('#prev').onclick = prev;
-  setKeys(e => { if (e.key === 'Enter' || e.key === 'ArrowRight') nextItem(); else if (e.key === 'ArrowLeft') prev(); else if (e.key === ' ') { e.preventDefault(); play(); } });
+  setKeys(e => { if (e.key === 'Enter' || e.key === 'ArrowRight') nextItem(); else if (e.key === 'ArrowLeft') prev(); else if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); } });
   play();
 }
 
