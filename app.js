@@ -672,7 +672,7 @@ function showSettings() {
 
 /* ---------------- 學習流程 ---------------- */
 // 每一個「關卡」：flash 閃卡、zh 英選中、listen 聽音選字、spell 拼字
-const STEP_NAMES = { flash: '① 閃卡', zh: '② 看英文選中文', listen: '③ 聽音選單字', fill: '④ 母音填空', spell: '⑤ 聽寫拼字', retry: '⑥ 錯題再練' };
+const STEP_NAMES = { flash: '① 閃卡', zh: '② 看英文選中文', listen: '③ 聽音選單字', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字', retry: '⑦ 錯題再練' };
 const REVIEW_STEPS = { spell: '① 聽寫拼字', reflash: '② 看錯的字', retry: '③ 再拼一次' };
 
 function startLearn(key) {
@@ -680,7 +680,7 @@ function startLearn(key) {
   const ids = info.ids;
   session = {
     kind: 'learn', group: info.key, title: info.title, ids,
-    phases: ['flash', 'zh', 'listen', 'fill', 'spell', 'retry'],
+    phases: ['flash', 'zh', 'listen', 'fill', 'cons', 'spell', 'retry'],
     pi: 0, queue: [], qi: 0,
     mistakes: new Map(), // id -> Set(錯過的題型)
     spellClean: new Map(), // id -> 第一次拼字是否全對
@@ -770,6 +770,8 @@ function startReview() {
   enterPhase();
 }
 
+// 「① 閃卡」→ 編號和名稱分開；手機上只有目前這一步顯示名稱，其他只顯示編號，省空間
+const stepLabel = t => { const i = t.indexOf(' '); return `<span class="sn">${t.slice(0, i)}</span><span class="sl">${t.slice(i)}</span>`; };
 function stepsBar(navOnly) {
   const names = session.kind === 'learn' ? STEP_NAMES : REVIEW_STEPS;
   let nav = '';
@@ -778,7 +780,7 @@ function stepsBar(navOnly) {
     nav = `<div class="gnav"><button class="btn ghost" data-go="${prev ?? ''}" ${prev === null ? 'disabled' : ''}>◀ 上一組</button><b>${esc(groupInfo(session.group).short)}</b><button class="btn ghost" data-go="${next ?? ''}" ${next === null ? 'disabled' : ''}>下一組 ▶</button></div>`;
   }
   if (navOnly) return nav;
-  return `${nav}<div class="steps">${session.phases.map((p, i) => `<button class="${i < session.pi ? 'done' : i === session.pi ? 'on' : ''}" data-pi="${i}" title="跳到這一關">${names[p]}</button>`).join('')}</div>`;
+  return `${nav}<div class="steps">${session.phases.map((p, i) => `<button class="${i < session.pi ? 'done' : i === session.pi ? 'on' : ''}" data-pi="${i}" title="${names[p]}">${stepLabel(names[p])}</button>`).join('')}</div>`;
 }
 // 上方關卡列可以點：直接跳到那一關（例如閃卡看完想直接拼字）
 document.addEventListener('click', e => {
@@ -819,15 +821,15 @@ function enterPhase() {
   session.qi = 0;
   const ids = shuffle(session.ids);
   if (p === 'flash') session.queue = session.ids.map(id => ({ id, type: 'flash' }));
-  else if (p === 'zh' || p === 'listen' || p === 'fill' || p === 'spell') session.queue = ids.map(id => ({ id, type: p }));
+  else if (p === 'zh' || p === 'listen' || p === 'fill' || p === 'cons' || p === 'spell') session.queue = ids.map(id => ({ id, type: p }));
   else if (p === 'reflash') session.queue = [...session.mistakes.keys()].map(id => ({ id, type: 'flash' }));
   else if (p === 'retry') {
     const q = [];
     for (const [id, types] of session.mistakes) {
       // 錯過的題型都再做一次；拼字放最後
-      for (const t of ['zh', 'listen', 'fill', 'spell']) if (types.has(t)) q.push({ id, type: t });
+      for (const t of ['zh', 'listen', 'fill', 'cons', 'spell']) if (types.has(t)) q.push({ id, type: t });
     }
-    const ord = t => (t === 'spell' ? 2 : t === 'fill' ? 1 : 0);
+    const ord = t => ({ fill: 1, cons: 2, spell: 3 }[t] || 0);
     session.queue = shuffle(q).sort((a, b) => ord(a.type) - ord(b.type));
     session.retryMiss = new Map();
   }
@@ -860,7 +862,8 @@ function showItem() {
   if (item.type === 'flash') showFlash(w);
   else if (item.type === 'zh') showChoice(w, 'zh');
   else if (item.type === 'listen') showChoice(w, 'listen');
-  else if (item.type === 'fill') showSpell(w, true);
+  else if (item.type === 'fill') showSpell(w, 'fill');
+  else if (item.type === 'cons') showSpell(w, 'cons');
   else showSpell(w);
 }
 const kkHtml = w => (w.kk ? `<div class="kk">[${esc(w.kk)}]</div>` : '');
@@ -1023,10 +1026,20 @@ function blankIdx(word, max = 0) {
   if (!b.length) b = all.slice(0, 1);
   return b;
 }
-function showSpell(w, fill = false) {
+// 子音填空：母音直接給，挖掉子音（含 y），最多 4 格、平均分散在整個字裡
+function consBlankIdx(word, max = 4) {
+  const all = [...word].map((c, i) => (isLetter(c) ? i : -1)).filter(i => i >= 0);
+  let b = all.filter(i => !/[aeiou]/i.test(word[i]));
+  if (b.length > max) b = Array.from({ length: max }, (_, k) => b[Math.round(k * (b.length - 1) / (max - 1))]);
+  if (!b.length) b = all.slice(0, 1);
+  return b;
+}
+// kind：'fill' 母音填空（5 個母音按鈕）、'cons' 子音填空（字母鍵盤）、'spell' 整個字拼
+function showSpell(w, kind = 'spell') {
+  const fill = kind === 'fill', cons = kind === 'cons';
   const target = w.w;
-  const qtype = fill ? 'fill' : 'spell';
-  const letters = fill ? blankIdx(target, isCnn(w.id) ? 4 : 0) : [...target].map((c, i) => (isLetter(c) ? i : -1)).filter(i => i >= 0);
+  const qtype = kind;
+  const letters = fill ? blankIdx(target, isCnn(w.id) ? 4 : 0) : cons ? consBlankIdx(target) : [...target].map((c, i) => (isLetter(c) ? i : -1)).filter(i => i >= 0);
   const blank = new Set(letters);
   let pos = 0;                 // letters 的索引
   let missed = false, done = false;
@@ -1037,7 +1050,7 @@ function showSpell(w, fill = false) {
     <div class="zh">${esc(w.zh)}</div>
     <div class="center" style="margin-top:6px"><span class="pos">${esc(w.pos)}</span></div>
     <div class="boxes" id="bx"></div>
-    <div class="typed-hint" id="th">${fill ? '選出空格裡的母音' : TOUCH ? '點下面的字母，拼出這個單字' : '直接用鍵盤打出英文字母'}</div>
+    <div class="typed-hint" id="th">${fill ? '選出空格裡的母音' : cons ? (TOUCH ? '點下面的字母，補上空格的子音' : '用鍵盤打出空格的子音') : TOUCH ? '點下面的字母，拼出這個單字' : '直接用鍵盤打出英文字母'}</div>
     <div class="reveal" id="rv"></div>
     ${fill ? '<div class="vopts" id="opts"></div>' : TOUCH ? keyboardHtml() : ''}
     <div class="row spell-btns" style="justify-content:center;margin-top:16px">

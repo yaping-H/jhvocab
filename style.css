@@ -356,3 +356,26 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
 .zh-edit { border: none; background: none; font-size: .6em; padding: 4px 6px; margin-left: 4px; vertical-align: middle; opacity: .55; touch-action: manipulation; }
 .zh-edit:active { opacity: 1; }
 .btn.primary-soft { background: #fff3d6; color: #9a6400; }
+/* 手機：步驟列只顯示編號（目前步驟才顯示名稱），一行放得下 */
+@media (max-width: 700px) {
+  .steps { flex-wrap: nowrap; gap: 4px; }
+  .steps button:not(.on) .sl { display: none; }
+  .steps button { padding: 5px 9px; font-size: 14px; flex: none; }
+}
+@media (max-width: 700px) and (max-height: 600px) {
+  #bx + .typed-hint { font-size: 13px; }
+  .boxes { margin: 6px 0 2px; }
+  .box { height: 40px; }
+  .card > .zh { font-size: 22px; }
+  .kbd button { height: 42px; font-size: 19px; }
+  .kbd { gap: 5px; }
+  .spell-btns { margin-top: 8px !important; }
+  .spell-btns .btn { padding: 8px 10px; }
+}
+@media (max-width: 700px) and (max-height: 600px) {
+  .speaker { width: 60px; height: 60px; font-size: 26px; margin: 4px auto; }
+  .prompt-word { font-size: 32px; }
+  .big-zh { font-size: 26px; }
+  .choice { min-height: 50px; padding: 8px 10px; }
+  .qhint { margin: 4px 0; }
+}
