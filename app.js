@@ -695,7 +695,7 @@ function showSettings() {
 
 /* ---------------- 學習流程 ---------------- */
 // 每一個「關卡」：flash 閃卡、zh 英選中、listen 聽音選字、spell 拼字
-const STEP_NAMES = { flash: '① 閃卡', listen: '② 聽音選單字', zh: '③ 看英文選中文', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字', retry: '⑦ 錯題再練' };
+const STEP_NAMES = { flash: '① 閃卡', listen: '② 聽音選單字', zh: '③ 看英文選中文', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字' };
 const REVIEW_STEPS = { spell: '① 聽寫拼字', reflash: '② 看錯的字', retry: '③ 再拼一次' };
 
 function startLearn(key) {
@@ -703,7 +703,7 @@ function startLearn(key) {
   const ids = info.ids;
   session = {
     kind: 'learn', group: info.key, title: info.title, ids,
-    phases: ['flash', 'listen', 'zh', 'fill', 'cons', 'spell', 'retry'],
+    phases: ['flash', 'listen', 'zh', 'fill', 'cons', 'spell'],
     pi: 0, queue: [], qi: 0,
     mistakes: new Map(), // id -> Set(錯過的題型)
     spellClean: new Map(), // id -> 第一次拼字是否全對
@@ -1138,7 +1138,7 @@ function showSpell(w, kind = 'spell') {
     const first = session.phases[session.pi] === 'spell';
     if (first) session.spellClean.set(w.id, !missed);
     if (missed) recordMiss(w.id, qtype);
-    $('#rv').innerHTML = missed ? `<span style="color:var(--warn)">完成！這個字等一下再練一次。</span>` : '✓ 全部拼對！';
+    $('#rv').innerHTML = missed ? `<span style="color:var(--warn)">${session.phases.includes('retry') ? '完成！這個字等一下再練一次。' : '完成！這個字之後複習時會再出現。'}</span>` : '✓ 全部拼對！';
     $('#hint').disabled = true;
     Speech.stop();
     Speech.word(w).then(ok => ok && Speech.wait(missed ? 900 : 500)).then(ok => ok && nextItem());
