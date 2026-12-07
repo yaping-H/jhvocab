@@ -336,3 +336,20 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
   .mode[data-m="C"] { flex: .6; }
 }
 @media (max-width: 700px) { .flash-btns { flex-wrap: nowrap; gap: 8px; } .flash-btns .btn { padding: 11px 12px; font-size: 16px; white-space: nowrap; } }
+/* 手機閃卡：按鈕列不用往下滑就看得到 */
+@media (max-width: 700px) {
+  #fc { padding-top: 14px; padding-bottom: 14px; }
+  #fc .word { margin: 2px 0; }
+  #fc .kk { margin: 0 0 4px; }
+  #fc .zh { margin-top: 4px; }
+  #fc .dots { margin-top: 10px; }
+  #fc .flash-btns { margin-top: 12px !important; }
+  #fc .flash-tip { display: none; }
+}
+@media (max-width: 700px) and (max-height: 620px) {
+  #fc .word { font-size: 38px; }
+  #fc .kk { font-size: 18px; }
+  #fc .zh { font-size: 22px; }
+  .gnav { margin-bottom: 4px; }
+  .gnav .btn { padding: 5px 9px; }
+}

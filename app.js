@@ -888,14 +888,14 @@ function showFlash(w) {
     ${kkHtml(w)}
     <span class="pos">${esc(w.pos)}</span>
     <div class="zh">${esc(w.zh)}</div>
-    ${exHtml(w)}
     <div class="dots"><i></i><i></i><i></i><i></i></div>
     <div class="row flash-btns" style="justify-content:center;margin-top:26px">
       <button class="btn ghost" id="prev" ${session.qi === 0 ? 'disabled' : ''}>← 上一個</button>
       <button class="btn" id="again">🔊 再聽</button>
       <button class="btn primary" id="next">下一個 →</button>
     </div>
-    <p class="muted small" style="margin-top:14px">${S().spellLetters ? '先聽三次，第四次一個字母一個字母拼出來。可以跟著唸！' : '先聽三次英文，第四次唸中文再唸英文。可以跟著唸！'}</p>
+    ${exHtml(w)}
+    <p class="muted small flash-tip" style="margin-top:14px">${S().spellLetters ? '先聽三次，第四次一個字母一個字母拼出來。可以跟著唸！' : '先聽三次英文，第四次唸中文再唸英文。可以跟著唸！'}</p>
   </div>`, { crumb: crumb() });
   const fc = $('#fc');
   // 四次念完自動跳下一個字
