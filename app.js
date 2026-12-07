@@ -497,6 +497,20 @@ $('#homeBtn').onclick = () => {
 };
 
 /* ---------------- 首頁 ---------------- */
+// 課本／CNN 模式：首頁最上面的「目前課次＋選擇年級和課次」大按鈕
+function pickBar(m) {
+  const cur = (S().lessons || {})[m];
+  let label = '';
+  if (cur) {
+    const [b, n] = cur.split('-').map(Number);
+    const book = (TEXTBOOKS[m].books || []).find(x => x.b === b), les = lessonOf(m, b, n);
+    if (les) label = m === 'C' ? les.title : `${book.name} ${les.title}`;
+  }
+  const what = m === 'C' ? '選擇影片' : '選擇年級和課次';
+  return `<button class="pickbar ${label ? '' : 'empty'}" id="goPick">
+    <span class="pb-cur">${label ? `📚 目前：<b>${esc(label)}</b>` : `📚 還沒選${m === 'C' ? '影片' : '學校上到哪一課'}`}</span>
+    <span class="pb-go">${what} ›</span></button>`;
+}
 function showHome() {
   const m0 = mode();
   // 字數統計：CNN 分頁只算 CNN 的字，其他分頁不算 CNN 的字
@@ -515,6 +529,7 @@ function showHome() {
   screen(`
   <div class="stack">
     <div class="modes">${tabs.map(([k, label]) => `<button class="mode ${k === m ? 'on' : ''}" data-m="${k}">${label}</button>`).join('')}</div>
+    ${m === 'M' ? '' : pickBar(m)}
     <div class="stats">
       <div class="stat"><b>${learned}</b><span>已學過 / 共 ${TOTAL} 字</span><div class="bar"><i style="width:${(learned / TOTAL * 100).toFixed(1)}%"></i></div></div>
       <div class="stat"><b>${mastered}</b><span>已熟練（拼得出來，而且記得住）</span><div class="bar"><i style="width:${(mastered / TOTAL * 100).toFixed(1)}%"></i></div></div>
@@ -531,7 +546,7 @@ function showHome() {
       </button>
     </div>
     <div class="row">
-      <button class="btn ghost" id="goGroups">📚 ${m === 'M' ? '選擇組別' : m === 'C' ? '選擇影片' : '選擇年級和課次'}</button>
+      ${m === 'M' ? '<button class="btn ghost" id="goGroups">📚 選擇組別</button>' : ''}
       <button class="btn ghost" id="goList">🔍 單字表</button>
       <button class="btn ghost" id="goSettings">⚙️ 設定</button>
       <span class="muted small" style="margin-left:auto">今天：新學 ${day.learn} 字、複習 ${day.review} 字</span>
@@ -543,7 +558,8 @@ function showHome() {
   Offline.paint();
   $('#goReview').onclick = () => startReview();
   $('#goLearn').onclick = () => startLearn(g);
-  $('#goGroups').onclick = () => (mode() === 'M' ? showGroups() : showLessons());
+  if ($('#goGroups')) $('#goGroups').onclick = showGroups;
+  if ($('#goPick')) $('#goPick').onclick = showLessons;
   $('#goList').onclick = showList;
   $('#goSettings').onclick = showSettings;
   $$('.mode').forEach(b => (b.onclick = () => { S().mode = b.dataset.m; Store.save(); showHome(); }));
@@ -582,7 +598,7 @@ function showLesson(m, b, n) {
     </div>` : `<div class="row"><h2 style="margin:0">${esc(tb.name)} ${esc(book.name)} ${esc(les.title)}</h2><button class="btn ghost" id="back" style="margin-left:auto">← 其他課次</button></div>`}
     <p class="muted small">已設為目前進度。這一課共 ${les.ids.length} 個字，分成 ${keys.length} 組；點一組開始學。</p>
     <div class="grid-groups" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${groupsHtml}</div>
-    <div class="card" style="padding:0"><table class="words"><tbody id="lw">${les.ids.map(id => { const w = BY_ID.get(id), s2 = wordStatus(id); return `<tr data-id="${id}" style="cursor:pointer"><td><b>${esc(w.w)}</b> 🔊</td><td class="kk-inline">${w.kk ? '[' + esc(w.kk) + ']' : ''}</td><td class="muted">${esc(w.pos)}</td><td>${esc(w.zh)}</td><td><span class="st ${s2}">${st[s2]}</span></td></tr>`; }).join('')}</tbody></table></div>
+    <div class="card" style="padding:0"><table class="words"><tbody id="lw">${les.ids.map(id => { const w = BY_ID.get(id), s2 = wordStatus(id); return `<tr data-id="${id}" style="cursor:pointer"><td class="wcell"><b>${esc(w.w)}</b> 🔊${w.kk ? `<div class="kk-inline kk-under">[${esc(w.kk)}]</div>` : ''}</td><td class="muted pos-cell">${esc(w.pos)}</td><td class="zh-cell">${esc(w.zh)}</td><td><span class="st ${s2}">${st[s2]}</span></td></tr>`; }).join('')}</tbody></table></div>
   </div>`, { crumb: tbLabel(m) });
   $('#back').onclick = showLessons;
   // 看原片：先確認，避免不小心按到；用新視窗開，看完關掉就回到單字王

@@ -386,3 +386,19 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
   .choice { min-height: 50px; padding: 8px 10px; }
   .qhint { margin: 4px 0; }
 }
+/* 首頁：目前課次＋選擇年級和課次（課本／CNN 模式，放在最上面） */
+.pickbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left;
+  border: 2px solid var(--brand); background: #eef4ff; border-radius: 14px; padding: 12px 16px; font-size: 16px; color: var(--ink); }
+.pickbar .pb-cur { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pickbar .pb-go { flex: none; background: var(--brand); color: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 700; }
+.pickbar.empty { background: #fff8e6; border-color: var(--warn); animation: pulse 1.6s ease-in-out 3; }
+/* 單字列表：音標放在英文下面，手機不用橫向滑 */
+.kk-under { font-size: 13px; margin-top: 2px; }
+table.words .wcell { word-break: break-word; }
+table.words .zh-cell { word-break: break-word; }
+@media (max-width: 700px) {
+  .pickbar { padding: 10px 12px; font-size: 14px; }
+  .pickbar .pb-go { padding: 7px 10px; }
+  table.words .pos-cell { display: none; }
+  table.words td { vertical-align: top; }
+}
