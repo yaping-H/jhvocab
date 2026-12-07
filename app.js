@@ -75,6 +75,7 @@ const DEFAULT_DATA = () => ({
   v: 1,
   words: {},   // id -> { b: 盒子, d: 下次複習日, n: 複習次數, e: 錯誤次數 }
   groups: {},  // 組別 -> { d: 完成日 }
+  zh: {},      // 自己改過的中文意思 id -> 中文
   days: {},    // 日期 -> { learn: 新字數, review: 複習字數 }
   settings: { mode: 'M', lessons: {}, voice: 'ai', speed: 1, letterRate: 1.2, chunk: true, spellLetters: false },
 });
@@ -648,7 +649,7 @@ function showSettings() {
       const raw = JSON.parse(await f.text());
       if (!raw || !raw.v || !raw.words) throw new Error('格式不對');
       if (!confirm(`要用這個備份取代目前的進度嗎？（備份裡學過 ${Object.keys(raw.words).length} 個字）`)) return;
-      Store.data = Store.merge(raw); Store.save(true); Speech.pick();
+      Store.data = Store.merge(raw); Store.save(true); Speech.pick(); applyZh();
       toast('已還原進度'); showHome();
     } catch (err) { toast('這個檔案不能還原：' + err.message); }
   };
@@ -664,7 +665,7 @@ function showSettings() {
     if (!confirm('確定要清除全部學習進度嗎？')) return;
     if (!confirm('再確認一次：清除後無法復原。')) return;
     const keep = Store.data.settings;
-    Store.data = DEFAULT_DATA(); Store.data.settings = keep; Store.save(true);
+    Store.data = DEFAULT_DATA(); Store.data.settings = keep; Store.save(true); applyZh();
     toast('已清除進度'); showHome();
   };
 }
@@ -881,13 +882,34 @@ async function loopWord(w, slowAfterFirst) {
 const counter = () => `<div class="counter">${session.qi + 1} / ${session.queue.length}</div>`;
 
 /* 閃卡 */
+/* 自己改中文意思：存在 Store.data.zh（id -> 中文），只存在這台裝置；備份進度時會一起帶走。
+   改的是字本身，所以之後每一步、複習、選擇題選項、單字表都會用新的中文 */
+function applyZh() {
+  for (const w of WORDS) {
+    if (w._zh0 === undefined) w._zh0 = w.zh;
+    const v = (Store.data.zh || {})[w.id];
+    w.zh = v || w._zh0;
+  }
+}
+function editZh(w) {
+  Speech.stop();
+  const v = prompt(`修改「${w.w}」的中文意思
+（全部刪掉再按確定 = 恢復原本的中文）`, w.zh);
+  if (v === null) { showItem(); return; }
+  const t = v.trim();
+  Store.data.zh = Store.data.zh || {};
+  if (!t || t === w._zh0) delete Store.data.zh[w.id]; else Store.data.zh[w.id] = t;
+  applyZh(); Store.save(true);
+  toast(t && t !== w._zh0 ? '已修改中文（只存在這台裝置）' : '已恢復原本的中文');
+  showItem();
+}
 function showFlash(w) {
   screen(`${stepsBar()}${counter()}
   <div class="card center" id="fc">
     <div class="word">${wordHtml(w.w, true)}</div>
     ${kkHtml(w)}
     <span class="pos">${esc(w.pos)}</span>
-    <div class="zh">${esc(w.zh)}</div>
+    <div class="zh">${esc(w.zh)}<button class="zh-edit" id="zhEdit" title="修改中文意思" aria-label="修改中文意思">✏️</button></div>
     <div class="dots"><i></i><i></i><i></i><i></i></div>
     <div class="row flash-btns" style="justify-content:center;margin-top:26px">
       <button class="btn ghost" id="prev" ${session.qi === 0 ? 'disabled' : ''}>← 上一個</button>
@@ -902,6 +924,7 @@ function showFlash(w) {
   const play = () => playFlash(w, fc).then(ok => ok && Speech.wait(500)).then(ok => ok && nextItem());
   $('#again').onclick = play;
   $('#next').onclick = () => nextItem();
+  $('#zhEdit').onclick = () => editZh(w);
   // 回上一個字（閃卡才有）
   const prev = () => { if (session.qi > 0) { session.qi--; showItem(); } };
   $('#prev').onclick = prev;
@@ -1186,6 +1209,7 @@ function showStart() {
 }
 async function boot() {
   await Store.init();
+  applyZh();
   Speech.init();
   // 任何一次點擊都順便解鎖聲音（保險）
   for (const ev of ['click', 'touchend', 'keydown']) document.addEventListener(ev, () => Speech.unlock(), { capture: true });

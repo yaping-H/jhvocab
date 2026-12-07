@@ -353,3 +353,5 @@ main { padding-bottom: max(24px, env(safe-area-inset-bottom)); padding-left: max
   .gnav { margin-bottom: 4px; }
   .gnav .btn { padding: 5px 9px; }
 }
+.zh-edit { border: none; background: none; font-size: .6em; padding: 4px 6px; margin-left: 4px; vertical-align: middle; opacity: .55; touch-action: manipulation; }
+.zh-edit:active { opacity: 1; }
