@@ -576,12 +576,21 @@ function showLesson(m, b, n) {
   }).join('');
   const st = { new: '未學', learn: '學習中', master: '已熟練' };
   screen(`<div class="stack">
-    <div class="row"><h2 style="margin:0">${m === 'C' ? 'CNN：' + esc(les.title) : `${esc(tb.name)} ${esc(book.name)} ${esc(les.title)}`}</h2><button class="btn ghost" id="back" style="margin-left:auto">← 其他${m === 'C' ? '影片' : '課次'}</button></div>
+    ${m === 'C' ? `<div class="cnn-head">
+      <div class="cnn-title">📺 ${esc(les.title)}</div>
+      <div class="row"><button class="btn ghost" id="back">← 其他影片</button>${les.url ? '<button class="btn yt" id="yt">▶ YouTube 原片</button>' : ''}</div>
+    </div>` : `<div class="row"><h2 style="margin:0">${esc(tb.name)} ${esc(book.name)} ${esc(les.title)}</h2><button class="btn ghost" id="back" style="margin-left:auto">← 其他課次</button></div>`}
     <p class="muted small">已設為目前進度。這一課共 ${les.ids.length} 個字，分成 ${keys.length} 組；點一組開始學。</p>
     <div class="grid-groups" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${groupsHtml}</div>
     <div class="card" style="padding:0"><table class="words"><tbody id="lw">${les.ids.map(id => { const w = BY_ID.get(id), s2 = wordStatus(id); return `<tr data-id="${id}" style="cursor:pointer"><td><b>${esc(w.w)}</b> 🔊</td><td class="kk-inline">${w.kk ? '[' + esc(w.kk) + ']' : ''}</td><td class="muted">${esc(w.pos)}</td><td>${esc(w.zh)}</td><td><span class="st ${s2}">${st[s2]}</span></td></tr>`; }).join('')}</tbody></table></div>
   </div>`, { crumb: tbLabel(m) });
   $('#back').onclick = showLessons;
+  // 看原片：先確認，避免不小心按到；用新視窗開，看完關掉就回到單字王
+  if ($('#yt')) $('#yt').onclick = () => {
+    if (!confirm('要離開單字王，去 YouTube 看這部原片嗎？\n\n看完後：關掉 YouTube 的頁面，或從左上角切回「單字王」，就會回到這裡。')) return;
+    Speech.stop();
+    window.open(les.url, '_blank', 'noopener');
+  };
   $$('.grp').forEach(x => (x.onclick = () => startLearn(x.dataset.k)));
   $('#lw').onclick = e => { const tr = e.target.closest('tr'); if (tr) { Speech.stop(); Speech.word(BY_ID.get(+tr.dataset.id)); } };
 }

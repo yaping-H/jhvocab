@@ -1,3 +1,10 @@
+/* CNN 影片頁：標題小一點，看原片按鈕放右邊、跟其他按鈕分開 */
+.cnn-head { display: flex; flex-direction: column; gap: 8px; }
+.cnn-title { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.cnn-head .row { justify-content: space-between; flex-wrap: nowrap; }
+.btn.yt { background: #fff; color: #c4302b; border: 1px solid #f0c2c0; padding: 8px 12px; font-size: 14px; white-space: nowrap; }
+@media (max-width: 700px) { .cnn-title { font-size: 15px; } .cnn-head .btn { padding: 7px 10px; font-size: 14px; } }
+
 :root {
   --bg: #f4f6fb;
   --card: #ffffff;
