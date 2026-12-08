@@ -313,13 +313,13 @@ const Speech = {
   },
   // 唸中文意思（把「…」「；」等符號換成好唸的停頓）
   // 先用預錄的中文音檔（iPhone 的瀏覽器中文語音常常沒聲音，例如靜音開關打開時）；沒有才用系統語音
-  async sayZh(text) {
+  async sayZh(text, rate = 1) {
     const t = text.replace(/…/g, '').replace(/[；;／/]/g, '，').replace(/[（(]/g, '，').replace(/[）)]/g, '').trim();
     if ((window.AUDIO_INDEX || {})['z:' + t]) {
-      const r = await this.clip('z:' + t, 1);
+      const r = await this.clip('z:' + t, rate);
       if (r !== 'err') return r;
     }
-    return this.say(t, 1, null, true);
+    return this.say(t, rate, null, true);
   },
   wait(ms) { const tok = this.token; return sleep(ms).then(() => tok === this.token); },
 };
@@ -412,7 +412,7 @@ function wordHtml(word, colored) {
     : `<span class="ch${syl[i] === 1 ? ' s1' : syl[i] === 0 ? ' s0' : ''}" data-i="${i}">${esc(c)}</span>`)).join('');
 }
 
-// 閃卡播放：英文（0.8 倍）→ 中文，共 3 次
+// 閃卡播放：英文 → 中文，共 3 次。練習：英文 0.8 倍、中文正常；複習：英文正常、中文 1.5 倍
 async function playFlash(w, root) {
   Speech.stop();
   const dots = $$('.dots i', root);
@@ -420,15 +420,16 @@ async function playFlash(w, root) {
   const setDot = (k, cls) => dots[k] && (dots[k].className = cls);
   dots.forEach(d => (d.className = ''));
   chars.forEach(c => c.classList.remove('on', 'done'));
-  // 唸三次：英文（0.8 倍，慢一點）→ 中文（正常速度）
+  const review = session && session.kind === 'review';
+  const enRate = review ? 1 : 0.8, zhRate = review ? 1.5 : 1;
   for (let k = 0; k < 3; k++) {
     setDot(k, 'on');
     chars.forEach(c => c.classList.add('on'));
-    const ok = await Speech.word(w, 0.8);
+    const ok = await Speech.word(w, enRate);
     chars.forEach(c => c.classList.remove('on'));
     if (!ok) return false;
     if (!await Speech.wait(300)) return false;
-    if (!await Speech.sayZh(w.zh)) return false;
+    if (!await Speech.sayZh(w.zh, zhRate)) return false;
     setDot(k, 'done');
     if (!await Speech.wait(500)) return false;
   }
@@ -503,7 +504,7 @@ function showHome() {
     </button>
     <button class="action ${due ? 'hot' : ''}" id="goReview" ${due ? '' : 'disabled'}>
       <h3>🔁 複習 ${due ? `（${Math.min(due, REVIEW_BATCH)} 字）` : ''}</h3>
-      <p>${due ? `選中文、母音填空、拼出單字。今天還有 ${due} 個字到期。` : '今天沒有要複習的字，太棒了！'}</p>
+      <p>${due ? `看閃卡、選中文、母音填空。今天還有 ${due} 個字到期。` : '今天沒有要複習的字，太棒了！'}</p>
     </button>
     <div class="stats">
       <div class="stat"><b>${learned}</b><span>已學過 / 共 ${TOTAL} 字</span><div class="bar"><i style="width:${(learned / TOTAL * 100).toFixed(1)}%"></i></div></div>
@@ -662,7 +663,7 @@ function showSettings() {
 /* ---------------- 學習流程 ---------------- */
 // 每一個「關卡」：flash 閃卡、zh 英選中、listen 聽音選字、spell 拼字
 const STEP_NAMES = { flash: '① 閃卡', listen: '② 聽音選單字', zh: '③ 看英文選中文', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字', retry: '⑦ 錯題再練' };
-const REVIEW_STEPS = { zh: '① 看英文選中文', fill: '② 母音填空', spell: '③ 聽寫拼字' };
+const REVIEW_STEPS = { flash: '① 閃卡', zh: '② 看英文選中文', fill: '③ 母音填空' };
 
 function startLearn(key) {
   const info = groupInfo(key);
@@ -797,7 +798,7 @@ function startReview() {
 function runReview(ids) {
   session = {
     kind: 'review', ids,
-    phases: ['zh', 'fill', 'spell'],
+    phases: ['flash', 'zh', 'fill'],   // 複習：閃卡 → 選中文 → 母音填空（不拼字）
     pi: 0, queue: [], qi: 0,
     mistakes: new Map(), spellClean: new Map(), retryRounds: 0, finished: false,
   };
@@ -1202,10 +1203,10 @@ function finishSession() {
   const record = !session.recorded;   // 「錯題再複習」做完回到這裡時不重複記錄
   session.recorded = true;
   for (const id of session.ids) {
-    // 練習：沒做⑥拼字時，看①～⑤有沒有錯；做了⑥就看拼字。複習：看拼字
+    // 有做拼字就看拼字；沒拼字（練習①～⑤、複習）就看答題有沒有錯
     const spelled = session.spellClean.has(id);
-    const clean = (session.kind === 'learn' && !spelled ? true : session.spellClean.get(id) === true) && !session.mistakes.has(id);
-    const spellOk = session.kind === 'learn' && !spelled ? !session.mistakes.has(id) : session.spellClean.get(id) === true;
+    const clean = (spelled ? session.spellClean.get(id) === true : true) && !session.mistakes.has(id);
+    const spellOk = spelled ? session.spellClean.get(id) === true : !session.mistakes.has(id);
     let r = words[id];
     if (!record) {
       // 「繼續熟練」做完：照⑥拼字的結果調整（拼對 → 盒子 1，拼錯 → 盒子 0，一樣明天複習）
