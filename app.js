@@ -412,7 +412,7 @@ function wordHtml(word, colored) {
     : `<span class="ch${syl[i] === 1 ? ' s1' : syl[i] === 0 ? ' s0' : ''}" data-i="${i}">${esc(c)}</span>`)).join('');
 }
 
-// 閃卡播放：英文唸 3 次 → 第 4 次唸中文＋英文（設定裡可改回拼字母）
+// 閃卡播放：英文（0.8 倍）→ 中文，共 3 次
 async function playFlash(w, root) {
   Speech.stop();
   const dots = $$('.dots i', root);
@@ -420,57 +420,18 @@ async function playFlash(w, root) {
   const setDot = (k, cls) => dots[k] && (dots[k].className = cls);
   dots.forEach(d => (d.className = ''));
   chars.forEach(c => c.classList.remove('on', 'done'));
+  // 唸三次：英文（0.8 倍，慢一點）→ 中文（正常速度）
   for (let k = 0; k < 3; k++) {
     setDot(k, 'on');
-    if (!await Speech.word(w)) return false;
-    setDot(k, 'done');
-    if (!await Speech.wait(350)) return false;
-  }
-  setDot(3, 'on');
-  if (!S().spellLetters) {
-    if (!await Speech.sayZh(w.zh)) return false;
-    if (!await Speech.wait(250)) return false;
     chars.forEach(c => c.classList.add('on'));
-    const ok = await Speech.word(w);
+    const ok = await Speech.word(w, 0.8);
     chars.forEach(c => c.classList.remove('on'));
     if (!ok) return false;
-    setDot(3, 'done');
-    return true;
+    if (!await Speech.wait(300)) return false;
+    if (!await Speech.sayZh(w.zh)) return false;
+    setDot(k, 'done');
+    if (!await Speech.wait(500)) return false;
   }
-  const light = i => {
-    chars.forEach(c => c.classList.remove('on'));
-    const el = root.querySelector(`.ch[data-i="${i}"]`);
-    if (el) el.classList.add('on', 'done');
-  };
-  // AI 語音：一個字母一個音檔，播到哪個字母就亮哪個
-  if (Speech.useAI()) {
-    for (const chunk of spellChunks(w.w)) {
-      for (const i of chunk) { light(i); if (!await Speech.letter(w.w[i])) return false; }
-      if (!await Speech.wait(S().chunk ? 150 : 30)) return false;
-    }
-    chars.forEach(c => c.classList.remove('on'));
-    setDot(3, 'done');
-    return true;
-  }
-  // Windows 語音：每一段用一句話唸出字母（"B A S"），比一個字母一句快很多；
-  // 用語音引擎的 word boundary 事件讓字母同步亮起
-  for (const chunk of spellChunks(w.w)) {
-    let text = '';
-    const at = {};
-    for (const i of chunk) { at[text.length] = i; text += letterName(w.w[i]) + ' '; }
-    let got = false;
-    light(chunk[0]);
-    // 萬一語音沒有 boundary 事件，就用估計的時間亮字母
-    let k = 0;
-    const est = setInterval(() => { if (!got && k < chunk.length - 1) light(chunk[++k]); }, 330 / S().letterRate);
-    const ok = await Speech.say(text.trim(), S().letterRate, ci => { if (at[ci] !== undefined) { got = true; light(at[ci]); } });
-    clearInterval(est);
-    chunk.forEach(i => { const el = root.querySelector(`.ch[data-i="${i}"]`); if (el) el.classList.add('done'); });
-    if (!ok) return false;
-    if (!await Speech.wait(S().chunk ? 120 : 40)) return false;
-  }
-  chars.forEach(c => c.classList.remove('on'));
-  setDot(3, 'done');
   return true;
 }
 
@@ -654,7 +615,7 @@ function showSettings() {
     <div class="setting"><label>英文語音</label><div class="row"><select id="voice"><option value="ai" ${Speech.useAI() ? 'selected' : ''}>AI 真人語音（內建，推薦）</option>${opts}</select><button class="btn" id="tv">試聽</button></div></div>
     <div class="setting"><label>單字速度</label><div class="row"><input type="range" id="rate" min="0.6" max="1.4" step="0.05" value="${s.speed}"><span id="rateV">${s.speed}</span></div></div>
     <div class="setting"><label>拼字母速度</label><div class="row"><input type="range" id="lrate" min="0.8" max="2" step="0.1" value="${s.letterRate}"><span id="lrateV">${s.letterRate}</span><button class="btn" id="tl">試聽</button></div></div>
-    <div class="setting"><label>第四次播放</label><div class="row"><label><input type="radio" name="fourth" value="zh" ${s.spellLetters ? '' : 'checked'}> 唸中文＋英文</label><label><input type="radio" name="fourth" value="spell" ${s.spellLetters ? 'checked' : ''}> 快速拼出每個字母</label><button class="btn" id="tz">試聽中文</button></div></div>
+    <div class="setting"><label>中文語音</label><div class="row"><button class="btn" id="tz">試聽中文</button></div></div>
     <div class="setting"><label>長單字分段拼</label><label class="row"><input type="checkbox" id="chunk" ${s.chunk ? 'checked' : ''}> 7 個字母以上的字，依音節分段拼讀（例：<b>${esc(syllabify('basketball').join(' · '))}</b>）</label></div>
     <div class="setting"><label>學習紀錄</label><div class="row"><span class="muted small">存在這台裝置裡。換手機或平板前，先「備份」，到新裝置再「還原」。</span></div></div>
     <div class="setting"><label></label><div class="row"><button class="btn" id="exp">⬇️ 備份進度</button><button class="btn" id="imp">⬆️ 還原進度</button><input type="file" id="impf" accept=".json,application/json" hidden><button class="btn danger" id="reset" style="margin-left:auto">清除全部進度</button></div></div>
@@ -685,7 +646,6 @@ function showSettings() {
   $('#voice').onchange = e => { s.voice = e.target.value; Speech.pick(); Store.save(); };
   $('#rate').oninput = e => { s.speed = +e.target.value; $('#rateV').textContent = s.speed; Store.save(); };
   $('#lrate').oninput = e => { s.letterRate = +e.target.value; $('#lrateV').textContent = s.letterRate; Store.save(); };
-  $$('input[name=fourth]').forEach(r => (r.onchange = () => { s.spellLetters = r.value === 'spell' && r.checked; Store.save(); }));
   $('#tz').onclick = () => { Speech.stop(); Speech.sayZh('美麗的；漂亮的'); };
   $('#chunk').onchange = e => { s.chunk = e.target.checked; Store.save(); };
   $('#tv').onclick = () => { Speech.stop(); Speech.word(WORDS.find(x => x.w === 'beautiful') || WORDS[0]); };
@@ -701,7 +661,7 @@ function showSettings() {
 
 /* ---------------- 學習流程 ---------------- */
 // 每一個「關卡」：flash 閃卡、zh 英選中、listen 聽音選字、spell 拼字
-const STEP_NAMES = { flash: '① 閃卡', listen: '② 聽音選單字', zh: '③ 看英文選中文', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字', retry: '🔁 錯題再複習' };
+const STEP_NAMES = { flash: '① 閃卡', listen: '② 聽音選單字', zh: '③ 看英文選中文', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字', retry: '⑦ 錯題再練' };
 const REVIEW_STEPS = { zh: '① 看英文選中文', fill: '② 母音填空', spell: '③ 聽寫拼字' };
 
 function startLearn(key) {
@@ -709,7 +669,7 @@ function startLearn(key) {
   const ids = info.ids;
   session = {
     kind: 'learn', group: info.key, title: info.title, ids,
-    phases: ['flash', 'listen', 'zh', 'fill', 'cons', 'spell'],
+    phases: ['flash', 'listen', 'zh', 'fill', 'cons'],   // ①～⑤ 必做；⑥ 拼字、⑦ 錯題是完成後可選的「繼續熟練」
     pi: 0, queue: [], qi: 0,
     mistakes: new Map(), // id -> Set(錯過的題型)
     spellClean: new Map(), // id -> 第一次拼字是否全對
@@ -987,14 +947,14 @@ function showFlash(w) {
     ${kkHtml(w)}
     <span class="pos">${esc(w.pos)}</span>
     <div class="zh">${esc(w.zh)}<button class="zh-edit" id="zhEdit" title="修改中文意思" aria-label="修改中文意思">✏️</button></div>
-    <div class="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="dots"><i></i><i></i><i></i></div>
     <div class="row flash-btns" style="justify-content:center;margin-top:26px">
       <button class="btn ghost" id="prev" ${session.qi === 0 ? 'disabled' : ''}>← 上一個</button>
       <button class="btn" id="again">⏸ 暫停</button>
       <button class="btn primary" id="next">下一個 →</button>
     </div>
     ${exHtml(w)}
-    <p class="muted small flash-tip" style="margin-top:14px">${S().spellLetters ? '先聽三次，第四次一個字母一個字母拼出來。可以跟著唸！' : '先聽三次英文，第四次唸中文再唸英文。可以跟著唸！'}</p>
+    <p class="muted small flash-tip" style="margin-top:14px">英文唸慢一點、再唸中文，共三次。可以跟著唸！</p>
   </div>`, { crumb: crumb() });
   const fc = $('#fc');
   // 四次念完自動跳下一個字
@@ -1242,10 +1202,16 @@ function finishSession() {
   const record = !session.recorded;   // 「錯題再複習」做完回到這裡時不重複記錄
   session.recorded = true;
   for (const id of session.ids) {
-    const clean = session.spellClean.get(id) === true && !session.mistakes.has(id);
-    const spellOk = session.spellClean.get(id) === true;
+    // 練習：沒做⑥拼字時，看①～⑤有沒有錯；做了⑥就看拼字。複習：看拼字
+    const spelled = session.spellClean.has(id);
+    const clean = (session.kind === 'learn' && !spelled ? true : session.spellClean.get(id) === true) && !session.mistakes.has(id);
+    const spellOk = session.kind === 'learn' && !spelled ? !session.mistakes.has(id) : session.spellClean.get(id) === true;
     let r = words[id];
-    if (!record) { results.push({ w: BY_ID.get(id), ok: clean, r }); continue; }
+    if (!record) {
+      // 「繼續熟練」做完：照⑥拼字的結果調整（拼對 → 盒子 1，拼錯 → 盒子 0，一樣明天複習）
+      if (session.kind === 'learn' && spelled && r) r.b = session.spellClean.get(id) ? Math.max(r.b, 1) : 0;
+      results.push({ w: BY_ID.get(id), ok: clean, r }); continue;
+    }
     if (session.kind === 'learn') {
       if (!r) { r = words[id] = { b: 0, d: t + 1, n: 0, e: 0 }; day.learn++; }
       // 新學：拼字一次就對 → 盒子 1；否則盒子 0。兩者都是明天複習
@@ -1262,7 +1228,7 @@ function finishSession() {
   }
   if (record && session.kind === 'learn') { markKnown(session.known || []); Store.data.groups[session.group] = { d: t }; }
   Store.save(true);
-  const canRetry = session.kind === 'learn' && session.mistakes.size && !session.phases.includes('retry');
+  const canMore = session.kind === 'learn' && !session.phases.includes('spell');
 
   const good = results.filter(x => x.ok).length;
   const stars = good === results.length ? 3 : good >= results.length * 0.7 ? 2 : 1;
@@ -1278,7 +1244,7 @@ function finishSession() {
     <div class="row" style="justify-content:center;margin-top:10px">
       <button class="btn" id="nHome">回首頁</button>
       ${next ? `<button class="btn primary big${session.kind === 'review' && next.id === 'nReview' ? ' attn' : ''}" id="${next.id}">${next.text}</button>` : ''}
-      ${canRetry ? `<button class="btn big" id="nRetry">🔁 錯題再複習（${session.mistakes.size} 字）</button>` : ''}
+      ${canMore ? `<button class="btn big" id="nMore">💪 繼續熟練（⑥ 拼字＋⑦ 錯題）</button>` : ''}
     </div>
     <div class="result-list" style="text-align:left">${results.map(x => `<div><span class="${x.ok ? 'tag-ok' : 'tag-bad'}">${x.ok ? '✓' : '✗'}</span><b>${esc(x.w.w)}</b><span class="muted">${esc(x.w.zh)}</span></div>`).join('')}</div>
     <p class="muted small">今天已新學 ${day.learn} 字、複習 ${day.review} 字。${day.learn + day.review >= 40 ? '今天份量很夠了，休息一下吧！' : ''}</p>
@@ -1286,8 +1252,8 @@ function finishSession() {
   $('#nHome').onclick = () => { session = null; showHome(); };
   if ($('#nReview')) $('#nReview').onclick = startReview;
   if ($('#nLearn')) $('#nLearn').onclick = () => startLearn(ng);
-  if ($('#nRetry')) $('#nRetry').onclick = () => {
-    session.phases.push('retry'); session.pi = session.phases.length - 1;
+  if ($('#nMore')) $('#nMore').onclick = () => {
+    session.phases.push('spell', 'retry'); session.pi = session.phases.indexOf('spell');
     session.finished = false; session.retryRounds = 0;
     enterPhase();
   };
