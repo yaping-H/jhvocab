@@ -695,7 +695,7 @@ function showSettings() {
 
 /* ---------------- 學習流程 ---------------- */
 // 每一個「關卡」：flash 閃卡、zh 英選中、listen 聽音選字、spell 拼字
-const STEP_NAMES = { flash: '① 閃卡', listen: '② 聽音選單字', zh: '③ 看英文選中文', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字' };
+const STEP_NAMES = { flash: '① 閃卡', listen: '② 聽音選單字', zh: '③ 看英文選中文', fill: '④ 母音填空', cons: '⑤ 子音填空', spell: '⑥ 聽寫拼字', retry: '🔁 錯題再複習' };
 const REVIEW_STEPS = { spell: '① 聽寫拼字', reflash: '② 看錯的字', retry: '③ 再拼一次' };
 
 function startLearn(key) {
@@ -1188,10 +1188,13 @@ function finishSession() {
   const words = Store.data.words;
   const day = Store.day();
   const results = [];
+  const record = !session.recorded;   // 「錯題再複習」做完回到這裡時不重複記錄
+  session.recorded = true;
   for (const id of session.ids) {
     const clean = session.spellClean.get(id) === true && !session.mistakes.has(id);
     const spellOk = session.spellClean.get(id) === true;
     let r = words[id];
+    if (!record) { results.push({ w: BY_ID.get(id), ok: clean, r }); continue; }
     if (session.kind === 'learn') {
       if (!r) { r = words[id] = { b: 0, d: t + 1, n: 0, e: 0 }; day.learn++; }
       // 新學：拼字一次就對 → 盒子 1；否則盒子 0。兩者都是明天複習
@@ -1206,8 +1209,9 @@ function finishSession() {
     if (!clean) r.e++;
     results.push({ w: BY_ID.get(id), ok: clean, r });
   }
-  if (session.kind === 'learn') { markKnown(session.known || []); Store.data.groups[session.group] = { d: t }; }
+  if (record && session.kind === 'learn') { markKnown(session.known || []); Store.data.groups[session.group] = { d: t }; }
   Store.save(true);
+  const canRetry = session.kind === 'learn' && session.mistakes.size && !session.phases.includes('retry');
 
   const good = results.filter(x => x.ok).length;
   const stars = good === results.length ? 3 : good >= results.length * 0.7 ? 2 : 1;
@@ -1220,16 +1224,22 @@ function finishSession() {
     <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <h2 style="margin:0">${session.kind === 'learn' ? `${esc(session.title)} 完成！` : '複習完成！'}</h2>
     <p class="muted">${good} / ${results.length} 個字一次就全對${good < results.length ? '，有錯的字明天會再出現。' : '，太厲害了！'}</p>
-    <div class="result-list" style="text-align:left">${results.map(x => `<div><span class="${x.ok ? 'tag-ok' : 'tag-bad'}">${x.ok ? '✓' : '✗'}</span><b>${esc(x.w.w)}</b><span class="muted">${esc(x.w.zh)}</span></div>`).join('')}</div>
     <div class="row" style="justify-content:center;margin-top:10px">
       <button class="btn" id="nHome">回首頁</button>
       ${next ? `<button class="btn primary big" id="${next.id}">${next.text}</button>` : ''}
+      ${canRetry ? `<button class="btn big" id="nRetry">🔁 錯題再複習（${session.mistakes.size} 字）</button>` : ''}
     </div>
+    <div class="result-list" style="text-align:left">${results.map(x => `<div><span class="${x.ok ? 'tag-ok' : 'tag-bad'}">${x.ok ? '✓' : '✗'}</span><b>${esc(x.w.w)}</b><span class="muted">${esc(x.w.zh)}</span></div>`).join('')}</div>
     <p class="muted small">今天已新學 ${day.learn} 字、複習 ${day.review} 字。${day.learn + day.review >= 40 ? '今天份量很夠了，休息一下吧！' : ''}</p>
   </div>`, { crumb: '完成' });
   $('#nHome').onclick = () => { session = null; showHome(); };
   if ($('#nReview')) $('#nReview').onclick = startReview;
   if ($('#nLearn')) $('#nLearn').onclick = () => startLearn(ng);
+  if ($('#nRetry')) $('#nRetry').onclick = () => {
+    session.phases.push('retry'); session.pi = session.phases.length - 1;
+    session.finished = false; session.retryRounds = 0;
+    enterPhase();
+  };
   setKeys(e => { if (e.key === 'Enter' && next) $('#' + next.id).click(); });
 }
 
