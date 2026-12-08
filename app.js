@@ -1277,7 +1277,7 @@ function finishSession() {
     <p class="muted">${good} / ${results.length} 個字一次就全對${good < results.length ? '，有錯的字明天會再出現。' : '，太厲害了！'}</p>
     <div class="row" style="justify-content:center;margin-top:10px">
       <button class="btn" id="nHome">回首頁</button>
-      ${next ? `<button class="btn primary big" id="${next.id}">${next.text}</button>` : ''}
+      ${next ? `<button class="btn primary big${session.kind === 'review' && next.id === 'nReview' ? ' attn' : ''}" id="${next.id}">${next.text}</button>` : ''}
       ${canRetry ? `<button class="btn big" id="nRetry">🔁 錯題再複習（${session.mistakes.size} 字）</button>` : ''}
     </div>
     <div class="result-list" style="text-align:left">${results.map(x => `<div><span class="${x.ok ? 'tag-ok' : 'tag-bad'}">${x.ok ? '✓' : '✗'}</span><b>${esc(x.w.w)}</b><span class="muted">${esc(x.w.zh)}</span></div>`).join('')}</div>
