@@ -1259,19 +1259,26 @@ function finishSession() {
   const due = dueIds().length;
   const ng = nextGroup();
   const after = session.kind === 'learn' && session.phases.includes('spell');   // 做完「繼續熟練」回到這裡
+  const learnDone = session.kind === 'learn';
   const next = session.kind === 'learn'
     ? (due ? { id: 'nReview', text: `去複習（${due} 字）` } : ng !== null ? { id: 'nLearn', text: `學下一組（${groupInfo(ng).title}）` } : null)
     : (due ? { id: 'nReview', text: `繼續複習（還有 ${due} 字）` } : ng !== null ? { id: 'nLearn', text: `學新單字（${groupInfo(ng).title}）` } : null);
   screen(`<div class="card center stack">
     <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-    <h2 style="margin:0">${after ? `${esc(session.title)} 繼續熟練完成！` : session.kind === 'learn' ? `${esc(session.title)} 完成！` : '複習完成！'}</h2>
+    ${learnDone ? `<div class="fin-sub">${esc(session.title)}</div>` : ''}
+    <h2 style="margin:0">${after ? '繼續熟練完成！' : learnDone ? '這一組練習完成！' : '複習完成！'}</h2>
     <p class="muted">${good} / ${results.length} 個字一次就全對${good < results.length ? '，有錯的字明天會再出現。' : '，太厲害了！'}</p>
-    <div class="row" style="justify-content:center;margin-top:10px">
+    ${learnDone ? `<div class="fin-actions">
+      ${ng !== null ? `<button class="btn primary big" id="nLearn">▶ 繼續背下一組</button>` : ''}
+      ${due ? `<button class="btn big fin-rev" id="nReview">🔁 複習今日的份（${due} 字）</button>` : ''}
+      <div class="row fin-more">
+        ${canMore ? `<button class="btn" id="nMore">💪 繼續熟練（⑥ 拼字＋⑦ 錯題）</button>` : ''}
+        <button class="btn" id="nHome">回首頁</button>
+      </div>
+    </div>` : `<div class="row" style="justify-content:center;margin-top:10px">
       <button class="btn" id="nHome">回首頁</button>
-      ${after ? `${ng !== null ? `<button class="btn primary big" id="nLearn">▶ 繼續背下一組</button>` : ''}${due ? `<button class="btn big" id="nReview">🔁 複習今日的份（${due} 字）</button>` : ''}`
-        : next ? `<button class="btn primary big${session.kind === 'review' && next.id === 'nReview' ? ' attn' : ''}" id="${next.id}">${next.text}</button>` : ''}
-      ${canMore ? `<button class="btn big" id="nMore">💪 繼續熟練（⑥ 拼字＋⑦ 錯題）</button>` : ''}
-    </div>
+      ${next ? `<button class="btn primary big${next.id === 'nReview' ? ' attn' : ''}" id="${next.id}">${next.text}</button>` : ''}
+    </div>`}
     <div class="result-list" style="text-align:left">${results.map(x => `<div><span class="${x.ok ? 'tag-ok' : 'tag-bad'}">${x.ok ? '✓' : '✗'}</span><b>${esc(x.w.w)}</b><span class="muted">${esc(x.w.zh)}</span></div>`).join('')}</div>
     <p class="muted small">今天已新學 ${day.learn} 字、複習 ${day.review} 字。${day.learn + day.review >= 40 ? '今天份量很夠了，休息一下吧！' : ''}</p>
   </div>`, { crumb: '完成' });
@@ -1283,7 +1290,7 @@ function finishSession() {
     session.finished = false; session.retryRounds = 0;
     enterPhase();
   };
-  setKeys(e => { if (e.key === 'Enter' && next) $('#' + next.id).click(); });
+  setKeys(e => { if (e.key !== 'Enter') return; const b = learnDone ? ($('#nLearn') || $('#nReview')) : next && $('#' + next.id); if (b) b.click(); });
 }
 
 /* ---------------- 啟動 ---------------- */
