@@ -443,7 +443,7 @@ async function playFlash(w, root) {
     chars.forEach(c => c.classList.remove('on'));
     return Speech.wait(300);
   };
-  const lr = S().letterRate;   // 字母音檔本身就很短（Zira），用設定的速度即可
+  const lr = S().letterRate * (review ? 1 : 1.5);   // 字母音檔本身就很短（Zira）；練習再快 1.5 倍
   // 練習：英文(慢)→中文、英文→中文、英文→拼字→拼字；複習：英文→中文→拼字 ×2
   const rounds = review
     ? [[() => en(1), () => zh(1.5), () => spell(lr)], [() => en(1), () => zh(1.5), () => spell(lr)]]
@@ -1258,16 +1258,18 @@ function finishSession() {
   const stars = good === results.length ? 3 : good >= results.length * 0.7 ? 2 : 1;
   const due = dueIds().length;
   const ng = nextGroup();
+  const after = session.kind === 'learn' && session.phases.includes('spell');   // 做完「繼續熟練」回到這裡
   const next = session.kind === 'learn'
     ? (due ? { id: 'nReview', text: `去複習（${due} 字）` } : ng !== null ? { id: 'nLearn', text: `學下一組（${groupInfo(ng).title}）` } : null)
     : (due ? { id: 'nReview', text: `繼續複習（還有 ${due} 字）` } : ng !== null ? { id: 'nLearn', text: `學新單字（${groupInfo(ng).title}）` } : null);
   screen(`<div class="card center stack">
     <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-    <h2 style="margin:0">${session.kind === 'learn' ? `${esc(session.title)} 完成！` : '複習完成！'}</h2>
+    <h2 style="margin:0">${after ? `${esc(session.title)} 繼續熟練完成！` : session.kind === 'learn' ? `${esc(session.title)} 完成！` : '複習完成！'}</h2>
     <p class="muted">${good} / ${results.length} 個字一次就全對${good < results.length ? '，有錯的字明天會再出現。' : '，太厲害了！'}</p>
     <div class="row" style="justify-content:center;margin-top:10px">
       <button class="btn" id="nHome">回首頁</button>
-      ${next ? `<button class="btn primary big${session.kind === 'review' && next.id === 'nReview' ? ' attn' : ''}" id="${next.id}">${next.text}</button>` : ''}
+      ${after ? `${ng !== null ? `<button class="btn primary big" id="nLearn">▶ 繼續背下一組</button>` : ''}${due ? `<button class="btn big" id="nReview">🔁 複習今日的份（${due} 字）</button>` : ''}`
+        : next ? `<button class="btn primary big${session.kind === 'review' && next.id === 'nReview' ? ' attn' : ''}" id="${next.id}">${next.text}</button>` : ''}
       ${canMore ? `<button class="btn big" id="nMore">💪 繼續熟練（⑥ 拼字＋⑦ 錯題）</button>` : ''}
     </div>
     <div class="result-list" style="text-align:left">${results.map(x => `<div><span class="${x.ok ? 'tag-ok' : 'tag-bad'}">${x.ok ? '✓' : '✗'}</span><b>${esc(x.w.w)}</b><span class="muted">${esc(x.w.zh)}</span></div>`).join('')}</div>
