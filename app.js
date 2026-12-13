@@ -1345,7 +1345,8 @@ function installHint() {
 }
 // iOS 規定聲音要等使用者點一下才能播：先顯示「開始」畫面
 function showStart() {
-  screen(`<div class="card center stack start">
+  screen(`<button class="action pt-home" id="goTest"><h3>🎯 實力測驗</h3><p>3～5 分鐘測出你的單字量，看看自己是什麼修為境界，也告訴你該從哪一包開始背。</p></button>
+  <div class="card center stack start">
     <div class="start-icon">Aa</div>
     <h2 style="margin:0">國中英文單字王</h2>
     <p class="muted">會考 2000 字・康軒／翰林課本單字</p>
@@ -1356,6 +1357,7 @@ function showStart() {
   ${window.CnnRead ? CnnRead.entryHtml() : ''}`, { home: false });
   if (window.Pron) Pron.bindEntry();
   if (window.CnnRead) CnnRead.bindEntry();
+  if ($('#goTest')) $('#goTest').onclick = () => { if (window.CnnRead && CnnRead.openTest) CnnRead.openTest(); };
   $('#startBtn').onclick = () => { Speech.unlock(); showHome(); };
 }
 async function boot() {
@@ -1366,6 +1368,7 @@ async function boot() {
   for (const ev of ['click', 'touchend', 'keydown']) document.addEventListener(ev, () => Speech.unlock(), { capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Store.save(true); });
   window.addEventListener('pagehide', () => Store.save(true));
+  if (window.CnnRead && CnnRead.bindGrowth) CnnRead.bindGrowth($('#hdGrowth'));
   showStart();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
