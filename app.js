@@ -1362,9 +1362,11 @@ function showStart() {
       <button class="btn primary big" id="startBtn">▶ 開始</button>
       <p class="muted small">請打開聲音（iPhone 側邊的靜音開關也要關掉）</p>
     </div>
-    ${window.Sync && Sync.id ? `<p class="center muted small">目前登入：<b>${Sync.id}</b>　<button class="btn small" id="swUser">登出／換人</button></p>` : ''}
+    ${window.Sync && Sync.id ? `<p class="center muted small">目前登入：<b>${esc(Sync.name)}</b>　<button class="btn small" id="swUser">登出／換人</button></p>` : ''}
+    <div id="kidsBox"></div>
     ${SITE.back ? `<p class="center"><a class="btn" href="${SITE.back.url}">${SITE.back.label}</a></p>` : ''}`, { home: false });
-    if ($('#swUser')) $('#swUser').onclick = () => { if (confirm('要登出換另一個人登入嗎？（你的紀錄已經存在雲端，下次用你的代號登入就會回來）')) { location.hash = 'switch'; location.reload(); } };
+    if (Sync.mountKids) Sync.mountKids($('#kidsBox'));
+    if ($('#swUser')) $('#swUser').onclick = () => { if (Sync.profiles >= 2) { location.hash = 'who'; location.reload(); return; } if (confirm('要登出換另一個人登入嗎？（你的紀錄已經存在雲端，下次用你的代號登入就會回來）')) { location.hash = 'switch'; location.reload(); } };
     if (CnnRead.bindHomeCard) CnnRead.bindHomeCard($('#goTest'));
     $('#startBtn').onclick = () => { Speech.unlock(); CnnRead.open(); };
     return;
