@@ -1399,6 +1399,8 @@ async function boot() {
   // 從冒險版按「國高中生登入」過來：直接進看影片學單字（sync.js 在 #kid 時記下的）
   let goNow = false; try { goNow = !!sessionStorage.getItem('jhvocab-go'); sessionStorage.removeItem('jhvocab-go'); } catch (e) { /* */ }
   if (goNow && window.SITE && SITE.own && window.CnnRead) CnnRead.open();
+  // 從冒險版的「我的角色／魚缸」按返回回來（#cnr）：回到看影片學單字上次的分頁（2026-12-14 使用者）
+  else if (location.hash === '#cnr' && window.CnnRead) { history.replaceState(null, '', location.pathname + location.search); CnnRead.open(); }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
     // 網站更新了：新版接手後，畫面還是舊的程式和舊的資料（例如舊的發音、沒有中文的例句）。
