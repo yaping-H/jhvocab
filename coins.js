@@ -59,7 +59,7 @@
     if (!el) {
       const bar = document.getElementById('topbar'); if (!bar) return;
       el = document.createElement('a'); el.id = 'coinHud';
-      if (SHOP) { el.href = SHOP; el.title = '金幣和冒險版共用：到冒險版的商店、魚缸用'; }
+      if (SHOP) { el.href = SHOP + '#mine'; el.title = '我的角色和魚缸（金幣和冒險版共用，可以到商店買東西）'; }
       bar.insertBefore(el, document.getElementById('hdGrowth'));
     }
     el.textContent = `💰 ${fmt(balance())}`;
