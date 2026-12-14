@@ -2,7 +2,7 @@
 /* 沒有冒險版遊戲的網站（單字術-影音互動）也能賺金幣：
    - 看影片學單字答對時（cnnread.js 呼叫 Game.earn），和冒險版同樣的規則：同一個字＋題型每天只算一次
    - 賺到的記在「<存檔版本>:coinx」= { d: { 裝置: { 日期: 金幣 } } }，跟著代號同步（sync.js 取大的合併，不會少算）
-   - 冒險版打開時（game.js credit）把還沒算進去的加到冒險版的金幣，在商店、魚缸都能用
+   - 冒險版打開時（game.js credit）把還沒算進去的加到冒險版的金幣，在商店、靈魚池都能用
    - 上方的 💰 顯示：冒險版的金幣＋還沒算進去的 */
 (function () {
   if (typeof window.Game !== 'undefined') return;   // 冒險版自己有 Game
@@ -60,11 +60,11 @@
       const bar = document.getElementById('topbar'); if (!bar) return;
       el = document.createElement('a'); el.id = 'coinHud';
       const RET = '?ret=' + encodeURIComponent(location.origin + location.pathname + '#cnr');   // 冒險版按返回時回到這裡
-      if (SHOP) { el.href = SHOP + RET + '#mine'; el.title = '我的角色和魚缸（金幣和冒險版共用，可以到商店買東西）'; }
+      if (SHOP) { el.href = SHOP + RET + '#mine'; el.title = '我的角色和靈魚池（金幣和冒險版共用，可以到商店買東西）'; }
       bar.insertBefore(el, document.getElementById('hdGrowth'));
-      if (SHOP) {   // 🐠 直接到冒險版的魚缸（2026-12-14 使用者）
+      if (SHOP) {   // 🐠 直接到冒險版的靈魚池（2026-12-14 使用者）
         const fb = document.createElement('a'); fb.id = 'hdTank'; fb.className = 'tank-hud'; fb.textContent = '🐠';
-        fb.href = SHOP + RET + '#tank'; fb.title = '我的魚缸（冒險版）'; fb.setAttribute('aria-label', '我的魚缸');
+        fb.href = SHOP + RET + '#tank'; fb.title = '我的靈魚池（冒險版）'; fb.setAttribute('aria-label', '我的靈魚池');
         el.after(fb);
       }
     }
