@@ -61,6 +61,11 @@
       el = document.createElement('a'); el.id = 'coinHud';
       if (SHOP) { el.href = SHOP + '#mine'; el.title = '我的角色和魚缸（金幣和冒險版共用，可以到商店買東西）'; }
       bar.insertBefore(el, document.getElementById('hdGrowth'));
+      if (SHOP) {   // 🐠 直接到冒險版的魚缸（2026-12-14 使用者）
+        const fb = document.createElement('a'); fb.id = 'hdTank'; fb.className = 'tank-hud'; fb.textContent = '🐠';
+        fb.href = SHOP + '#tank'; fb.title = '我的魚缸（冒險版）'; fb.setAttribute('aria-label', '我的魚缸');
+        el.after(fb);
+      }
     }
     el.textContent = `💰 ${fmt(balance())}`;
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }

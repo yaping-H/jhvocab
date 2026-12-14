@@ -522,7 +522,7 @@ function screen(html, { crumb = '', home = true, top = false } = {}) {
   $('#crumb').textContent = crumb;
   // 單字王首頁：左上角改成「← 開始畫面」（回到有 CNN、發音練習的那一頁）
   const hb = $('#homeBtn');
-  if (top) { hb.textContent = '← 開始畫面'; hb.dataset.top = '1'; }
+  if (top) { hb.textContent = '← 返回'; hb.dataset.top = '1'; }
   else if (hb.dataset.top) { hb.textContent = '← 首頁'; delete hb.dataset.top; }
   hb.hidden = !(home || top);
   window.scrollTo(0, 0);
