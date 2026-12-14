@@ -469,3 +469,11 @@ table.words .zh-cell { word-break: break-word; }
 /* 上方 🐠 魚缸鈕（金幣旁邊） */
 #topbar .tank-hud { flex:none; display:inline-flex; align-items:center; justify-content:center; width:34px; height:30px; border-radius:999px; border:1.5px solid #9fd3f0; background:#e8f6ff; font-size:17px; line-height:1; text-decoration:none; cursor:pointer; padding:0; }
 #topbar .tank-hud[hidden] { display:none; }
+
+/* 單字術最上面：角色縮圖按鈕；窄手機上一排塞得下（2026-12-14） */
+#topbar .char-hud { padding: 0; overflow: hidden; background: #1c2541; border-color: #3a4a7a; }
+#topbar .char-hud svg { width: 26px; height: 26px; display: block; }
+@media (max-width: 420px) {
+  #topbar { gap: 5px !important; padding-left: 8px !important; padding-right: 8px !important; }
+  #topbar .tank-hud { width: 28px; height: 28px; }
+}

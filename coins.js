@@ -65,10 +65,22 @@
       if (SHOP) {   // 🐠 直接到冒險版的靈魚池（2026-12-14 使用者）
         const fb = document.createElement('a'); fb.id = 'hdTank'; fb.className = 'tank-hud'; fb.textContent = '🐠';
         fb.href = SHOP + RET + '#tank'; fb.title = '我的靈魚池（冒險版）'; fb.setAttribute('aria-label', '我的靈魚池');
-        el.after(fb);
+        // 我的角色：用自己角色的縮圖（冒險版存檔裡的 avs，跟著代號同步）；沒有就用 🧍；有境界就加一圈光（2026-12-14 使用者）
+        const cb = document.createElement('a'); cb.id = 'hdChar'; cb.className = 'tank-hud char-hud';
+        cb.href = SHOP + RET + '#char'; cb.title = '我的角色（冒險版）'; cb.setAttribute('aria-label', '我的角色');
+        el.after(cb); cb.after(fb);
       }
     }
     el.textContent = `💰 ${fmt(balance())}`;
+    const cb = document.getElementById('hdChar');
+    if (cb) {
+      const g = parse(localStorage.getItem(RPG)) || {};
+      const svg = typeof g.avs === 'string' && /^<svg[^>]*>(<rect [^>]*\/>)+<\/svg>$/.test(g.avs) ? g.avs : '';   // 只收方塊圖（安全）
+      if (cb.dataset.s !== svg) { cb.dataset.s = svg; cb.innerHTML = svg || '🧍'; }
+      let ri = 0; try { ri = window.Growth && Growth.ri ? Growth.ri() : 0; } catch (e) { /* */ }
+      const AC = ['', '#63e6be', '#ffd43b', '#b197fc', '#f783ac', '#ff8787', '#ffa94d', '#ffe066', '#ffffff'][ri] || '';
+      cb.style.boxShadow = AC ? `0 0 0 2px ${AC}, 0 0 8px ${AC}` : '';
+    }
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
   function float(n) {
