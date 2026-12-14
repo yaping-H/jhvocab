@@ -1,21 +1,9 @@
 'use strict';
-/* 沒有冒險版遊戲的網站（單字術-影音互動）也能賺靈石：
+/* 沒有冒險版遊戲的網站（單字術-影音互動）也能賺金幣：
    - 看影片學單字答對時（cnnread.js 呼叫 Game.earn），和冒險版同樣的規則：同一個字＋題型每天只算一次
-   - 賺到的記在「<存檔版本>:coinx」= { d: { 裝置: { 日期: 靈石 } } }，跟著代號同步（sync.js 取大的合併，不會少算）
-   - 冒險版打開時（game.js credit）把還沒算進去的加到冒險版的靈石，在商店、魚缸都能用
-   - 上方的 💎 顯示：冒險版的靈石＋還沒算進去的 */
-/* 靈石（取代金幣，2026-12-14 使用者）：存檔裡的數字照舊，只是顯示換算
-   100 金幣 = 1 顆下品靈石；100 下品 = 1 中品；100 中品 = 1 上品；100 上品 = 1 極品 */
-window.LS = window.LS || (() => {
-  const G = [['極品', 1e8], ['上品', 1e6], ['中品', 1e4], ['下品', 100]];
-  const parts = n => { let r = Math.max(0, Math.floor((+n || 0) / 100)) * 100; const o = [];
-    for (const [k, v] of G) { const c = Math.floor(r / v); if (c) { o.push([k, c]); r -= c * v; } } return o; };
-  // 最多顯示最高的兩級，例如「2 中品 94 下品」
-  const full = n => { const p = parts(n).slice(0, 2); return p.length ? p.map(([k, c]) => `${c.toLocaleString('en-US')} ${k}`).join(' ') : '0 下品'; };
-  const short = n => { const p = parts(n).slice(0, 2); return p.length ? p.map(([k, c]) => `${c}${k[0]}`).join(' ') : '0下'; };
-  const all = n => { const p = parts(n); return p.length ? p.map(([k, c]) => `${c.toLocaleString('en-US')} 顆${k}靈石`).join('、') : '還沒有靈石'; };
-  return { full, short, all };
-})();
+   - 賺到的記在「<存檔版本>:coinx」= { d: { 裝置: { 日期: 金幣 } } }，跟著代號同步（sync.js 取大的合併，不會少算）
+   - 冒險版打開時（game.js credit）把還沒算進去的加到冒險版的金幣，在商店、魚缸都能用
+   - 上方的 💰 顯示：冒險版的金幣＋還沒算進去的 */
 (function () {
   if (typeof window.Game !== 'undefined') return;   // 冒險版自己有 Game
   const sc = document.querySelector('script[data-ver]');
@@ -72,7 +60,7 @@ window.LS = window.LS || (() => {
       const bar = document.getElementById('topbar'); if (!bar) return;
       el = document.createElement('a'); el.id = 'coinHud';
       const RET = '?ret=' + encodeURIComponent(location.origin + location.pathname + '#cnr');   // 冒險版按返回時回到這裡
-      if (SHOP) { el.href = SHOP + RET + '#mine';  }
+      if (SHOP) { el.href = SHOP + RET + '#mine'; el.title = '我的角色和魚缸（金幣和冒險版共用，可以到商店買東西）'; }
       bar.insertBefore(el, document.getElementById('hdGrowth'));
       if (SHOP) {   // 🐠 直接到冒險版的魚缸（2026-12-14 使用者）
         const fb = document.createElement('a'); fb.id = 'hdTank'; fb.className = 'tank-hud'; fb.textContent = '🐠';
@@ -80,13 +68,13 @@ window.LS = window.LS || (() => {
         el.after(fb);
       }
     }
-    el.textContent = `💎 ${LS.short(balance())}`; el.title = '我的靈石：' + LS.all(balance()) + '（點開看我的角色和魚缸）';
+    el.textContent = `💰 ${fmt(balance())}`;
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
   function float(n) {
     const el = document.getElementById('coinHud'); if (!el) return;
     const r = el.getBoundingClientRect(), f = document.createElement('div');
-    f.className = 'cx-float'; f.textContent = '+' + LS.full(n);
+    f.className = 'cx-float'; f.textContent = '+' + n;
     f.style.left = r.left + 'px'; f.style.top = (r.bottom + 4) + 'px';
     document.body.appendChild(f); setTimeout(() => f.remove(), 1100);
   }
