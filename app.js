@@ -1396,6 +1396,9 @@ async function boot() {
   window.addEventListener('pagehide', () => Store.save(true));
   if (window.CnnRead && CnnRead.bindGrowth) CnnRead.bindGrowth($('#hdGrowth'));
   showStart();
+  // 從冒險版按「國高中生登入」過來：直接進看影片學單字（sync.js 在 #kid 時記下的）
+  let goNow = false; try { goNow = !!sessionStorage.getItem('jhvocab-go'); sessionStorage.removeItem('jhvocab-go'); } catch (e) { /* */ }
+  if (goNow && window.SITE && SITE.own && window.CnnRead) CnnRead.open();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
     // 網站更新了：新版接手後，畫面還是舊的程式和舊的資料（例如舊的發音、沒有中文的例句）。
