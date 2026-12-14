@@ -76,7 +76,10 @@
     if (cb) {
       const g = parse(localStorage.getItem(RPG)) || {};
       const svg = typeof g.avs === 'string' && /^<svg[^>]*>(<rect [^>]*\/>)+<\/svg>$/.test(g.avs) ? g.avs : '';   // 只收方塊圖（安全）
-      if (cb.dataset.s !== svg) { cb.dataset.s = svg; cb.innerHTML = svg || '🧍'; }
+      // 還沒玩過冒險版（新玩家）：先畫預設的小人物（跟冒險版剛開始的樣子一樣），之後換裝就會跟著變
+      const DEFAV = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 16 20" shape-rendering="crispEdges"><rect x="6" y="2" width="8" height="8" fill="#f1c27d"/><rect x="6" y="2" width="8" height="2" fill="#3b2a1a"/><rect x="6" y="4" width="1" height="2" fill="#3b2a1a"/><rect x="13" y="4" width="1" height="2" fill="#3b2a1a"/><rect x="8" y="6" width="1" height="1" fill="#1d2433"/><rect x="11" y="6" width="1" height="1" fill="#1d2433"/><rect x="9" y="8" width="2" height="1" fill="#9b5b4b"/><rect x="6" y="10" width="8" height="8" fill="#3fa7d6"/><rect x="4" y="10" width="2" height="7" fill="#3fa7d6"/><rect x="14" y="10" width="2" height="7" fill="#3fa7d6"/><rect x="4" y="17" width="2" height="2" fill="#f1c27d"/><rect x="14" y="17" width="2" height="2" fill="#f1c27d"/><rect x="6" y="18" width="4" height="8" fill="#3b4a8a"/><rect x="10" y="18" width="4" height="8" fill="#33407a"/></svg>';
+      const pic = svg || DEFAV;
+      if (cb.dataset.s !== pic) { cb.dataset.s = pic; cb.innerHTML = pic; }
       let ri = 0; try { ri = window.Growth && Growth.ri ? Growth.ri() : 0; } catch (e) { /* */ }
       const AC = ['', '#63e6be', '#ffd43b', '#b197fc', '#f783ac', '#ff8787', '#ffa94d', '#ffe066', '#ffffff'][ri] || '';
       cb.style.boxShadow = AC ? `0 0 0 2px ${AC}, 0 0 8px ${AC}` : '';
