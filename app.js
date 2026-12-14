@@ -1348,10 +1348,25 @@ const STANDALONE = navigator.standalone === true || matchMedia('(display-mode: s
 const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function installHint() {
   if (STANDALONE || !IS_IOS) return '';
-  return `<div class="install">📲 <b>加到主畫面，像 App 一樣用：</b>按 Safari 的「分享」按鈕（方框加向上箭頭；若沒看到，先按右下角「⋯」），選「加入主畫面」。之後從主畫面的「單字王」圖示打開，沒網路也能練。</div>`;
+  return `<div class="install">📲 <b>加到主畫面，像 App 一樣用：</b>按 Safari 的「分享」按鈕（方框加向上箭頭；若沒看到，先按右下角「⋯」），選「加入主畫面」。之後從主畫面的「${(window.SITE && SITE.short) || '單字王'}」圖示打開，沒網路也能練。</div>`;
 }
 // iOS 規定聲音要等使用者點一下才能播：先顯示「開始」畫面
 function showStart() {
+  // 自製影片網站（單字術-影音互動）：開始畫面只有「看影片學單字」（index.html 設 window.SITE）
+  if (window.SITE && SITE.own && window.CnnRead) {
+    screen(`<button class="action pt-home" id="goTest"><h3>🎯 實力測驗</h3><p>3～5 分鐘測出你的單字量，看看自己是什麼修為境界，也告訴你該從哪一包開始背。</p></button>
+    <div class="card center stack start">
+      <div class="start-icon">🎬</div>
+      <h2 style="margin:0">${SITE.name}</h2>
+      <p class="muted">${SITE.tagline || ''}</p>
+      <button class="btn primary big" id="startBtn">▶ 開始</button>
+      <p class="muted small">請打開聲音（iPhone 側邊的靜音開關也要關掉）</p>
+    </div>
+    ${SITE.back ? `<p class="center"><a class="btn" href="${SITE.back.url}">${SITE.back.label}</a></p>` : ''}`, { home: false });
+    if (CnnRead.bindHomeCard) CnnRead.bindHomeCard($('#goTest'));
+    $('#startBtn').onclick = () => { Speech.unlock(); CnnRead.open(); };
+    return;
+  }
   screen(`<button class="action pt-home" id="goTest"><h3>🎯 實力測驗</h3><p>3～5 分鐘測出你的單字量，看看自己是什麼修為境界，也告訴你該從哪一包開始背。</p></button>
   <div class="card center stack start">
     <div class="start-icon">Aa</div>
