@@ -14,6 +14,8 @@
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const parse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
   const fmt = n => Math.round(n).toLocaleString('en-US');
+  // 上面一排的金幣用縮寫：120,400 → 120k（2026-12-15 使用者）
+  const kfmt = n => { n = Math.max(0, Math.round(n)); return n >= 1e6 ? (Math.floor(n / 1e5) / 10) + 'M' : n >= 1e4 ? Math.floor(n / 1000) + 'k' : n >= 1000 ? (Math.floor(n / 100) / 10) + 'k' : String(n); };
   let dev = localStorage.getItem(DEV);
   if (!dev) { dev = Math.random().toString(36).slice(2, 10); localStorage.setItem(DEV, dev); }
 
@@ -72,7 +74,7 @@
         el.after(cb); cb.after(fb);
       }
     }
-    el.textContent = `💰 ${fmt(balance())}`;
+    el.textContent = `💰 ${kfmt(balance())}`; el.setAttribute('aria-label', `金幣 ${fmt(balance())}`);
     const cb = document.getElementById('hdChar');
     if (cb) {
       const g = parse(localStorage.getItem(RPG)) || {};
@@ -267,13 +269,16 @@
     };
   }
   // 上面一排：有拉霸次數就出現按鈕；靈石數量
+  // 靈石：不寫字，每一級畫一顆不同顏色的靈石，數字標在上面（下品 白、中品 綠、上品 藍、極品 紫；2026-12-15 使用者）
+  const LCOL = { 下品: ['#eef2f6', '#9aa5b1'], 中品: ['#7bd88f', '#2f9e44'], 上品: ['#74c0fc', '#1c64d9'], 極品: ['#d0a6ff', '#7b2cbf'] };
+  const lsGems = u => { const o = []; let r = u; for (const [k, v] of [['極品', 1000], ['上品', 100], ['中品', 10], ['下品', 1]]) { const c = Math.floor(r / v); if (c) { o.push(`<span class="ls-g" title="${c} 顆${k}靈石">${ICON(LCOL[k], 17)}<b>${c}</b></span>`); r -= c * v; } } return o.join(''); };
   function spinHud() {
     if (!GAMEON) return;
     const bar = document.getElementById('topbar'), cb = document.getElementById('coinHud'); if (!bar || !cb) return;
     let el = document.getElementById('spinHud');
     if (!el) { el = document.createElement('span'); el.id = 'spinHud'; cb.after(el); el.onclick = e => { const b = e.target.closest('[data-sp]'); if (b) openSpin(b.dataset.sp === '1'); }; }
     const n = avail(false), s = avail(true), ls = lsBal();
-    const html = (ls ? `<a class="tank-hud ls-hud" href="${SHOP}?ret=${encodeURIComponent(location.origin + location.pathname + '#cnr')}#mine" title="我的靈石（在冒險版「我的角色」可以看、可以兌換）">${ICON(undefined, 14)}${lsTxt(ls)}</a>` : '')
+    const html = (ls ? `<a class="tank-hud ls-hud" href="${SHOP}?ret=${encodeURIComponent(location.origin + location.pathname + '#cnr')}#mine" title="我的靈石（在冒險版「我的角色」可以看、可以兌換）">${lsGems(ls)}</a>` : '')
       + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="拉霸">🎰×${n}</button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="超高級拉霸">🌟×${s}</button>` : '');
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
@@ -285,6 +290,9 @@
     @keyframes gStreakPop { 0% { transform:scale(.6); } 60% { transform:scale(1.25); } 100% { transform:scale(1); } }
     @media (max-width: 700px) { #gStreak { left:0; right:0; margin:0 auto; width:max-content; max-width:calc(100vw - 24px); text-align:center; } }
     #spinHud { display:inline-flex; gap:4px; align-items:center; }
+    #topbar .tank-hud.ls-hud { background:none !important; border:none !important; gap:7px !important; padding:0 4px 0 0 !important; }
+    .ls-g { position:relative; display:inline-flex; } .ls-g svg { vertical-align:0 !important; }
+    .ls-g b { position:absolute; right:-6px; bottom:-3px; min-width:13px; height:13px; padding:0 3px; border-radius:7px; background:#334155; color:#fff; font-size:10px; line-height:13px; text-align:center; font-weight:800; box-sizing:border-box; }
     #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud { width:auto !important; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
     /* 手機：全部擠在同一排，縮小一點（2026-12-15 使用者：「我還是希望能一排 不要太占空間」） */
     @media (max-width:600px){ #topbar{flex-wrap:nowrap; gap:4px !important; padding-left:6px !important; padding-right:6px !important}
