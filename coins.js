@@ -290,22 +290,25 @@
     @keyframes gStreakPop { 0% { transform:scale(.6); } 60% { transform:scale(1.25); } 100% { transform:scale(1); } }
     @media (max-width: 700px) { #gStreak { left:0; right:0; margin:0 auto; width:max-content; max-width:calc(100vw - 24px); text-align:center; } }
     #spinHud { display:inline-flex; gap:4px; align-items:center; }
+    #hdGrowth .gw-bd-ring { display:none; }   /* 進度只寫「45%」，不要圈圈（2026-12-15 使用者） */
     #topbar .tank-hud.ls-hud { background:none !important; border:none !important; gap:7px !important; padding:0 4px 0 0 !important; }
     .ls-g { position:relative; display:inline-flex; } .ls-g svg { vertical-align:0 !important; }
     .ls-g b { position:absolute; right:-6px; bottom:-3px; min-width:13px; height:13px; padding:0 3px; border-radius:7px; background:#334155; color:#fff; font-size:10px; line-height:13px; text-align:center; font-weight:800; box-sizing:border-box; }
     #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud { width:auto !important; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
-    /* 手機：全部擠在同一排，縮小一點（2026-12-15 使用者：「我還是希望能一排 不要太占空間」） */
-    @media (max-width:600px){ #topbar{flex-wrap:nowrap; gap:4px !important; padding-left:6px !important; padding-right:6px !important}
-      #topbar > *, #spinHud > *{flex-shrink:0; white-space:nowrap} #spinHud{gap:3px}
+    /* 手機：全部在同一排（2026-12-15 使用者：「我還是希望能一排」）；按鈕至少 32px 高，再往外多算一圈可以按的範圍，手指按得到（「按鈕太小了 手應該按不到」） */
+    @media (max-width:600px){ #topbar{flex-wrap:nowrap; gap:4px !important; padding-left:4px !important; padding-right:6px !important}
+      #topbar > *, #spinHud > *{flex-shrink:0; white-space:nowrap} #spinHud{gap:4px}
       #topbar #title{font-size:16px} #topbar #crumb{font-size:14px}
-      #coinHud{font-size:13px !important; padding:2px 5px !important; border-width:1.5px !important}
-      #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud{font-size:12px; padding:0 5px; height:26px; min-width:0}
-      #topbar .tank-hud{width:26px; height:26px; font-size:15px}
-      #topbar .char-hud svg{width:22px; height:22px}
-      #topbar #homeBtn{font-size:0; padding:0 2px} #topbar #homeBtn::before{content:"←"; font-size:22px}
-      #topbar #hdRealm{font-size:12px !important; padding:2px 7px !important; min-height:0} #topbar #hdRealm .rl-bd-u{display:none}
-      #topbar #hdGrowth{margin-left:auto; flex-shrink:0; font-size:12px !important; padding:2px 6px 2px 3px !important; gap:3px} #hdGrowth .gw-bd-l{display:none} #hdGrowth .gw-bd-ring{width:18px; height:18px} }
-    @media (max-width:400px){ #topbar{gap:3px !important; padding-left:4px !important; padding-right:4px !important} #coinHud{font-size:12px !important; padding:2px 4px !important} #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud{padding:0 4px; font-size:11px} #topbar .tank-hud{width:24px; height:24px} #topbar .char-hud svg{width:20px; height:20px} }
+      #coinHud{font-size:14px !important; padding:5px 7px !important; border-width:1.5px !important}
+      #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud{font-size:13px; padding:0 6px; height:32px; min-width:32px}
+      #topbar .tank-hud{width:32px; height:32px; font-size:17px}
+      #topbar .char-hud svg{width:26px; height:26px}
+      #topbar #homeBtn{font-size:0; padding:0 6px; min-width:34px; min-height:34px} #topbar #homeBtn::before{content:"←"; font-size:24px}
+      #topbar #hdRealm{font-size:13px !important; padding:5px 8px !important} #topbar #hdRealm .rl-bd-u{display:none}
+      #topbar #hdGrowth{margin-left:auto; flex-shrink:0; font-size:13px !important; padding:5px 8px !important; gap:3px} #hdGrowth .gw-bd-l{display:none}
+      #topbar #homeBtn, #topbar #coinHud, #topbar .tank-hud, #topbar #hdRealm, #topbar #hdGrowth{position:relative}
+      #topbar #homeBtn::after, #topbar #coinHud::after, #topbar .tank-hud::after, #topbar #hdRealm::after, #topbar #hdGrowth::after{content:""; position:absolute; left:-2px; right:-2px; top:-8px; bottom:-8px} }
+    @media (max-width:400px){ #topbar{gap:3px !important} #coinHud{font-size:13px !important; padding:5px 5px !important} #topbar .tank-hud.ls-hud{gap:5px !important} #topbar #hdRealm{padding:5px 6px !important} #topbar #homeBtn{padding:0 3px; min-width:30px} #topbar #hdGrowth{padding:5px 6px !important} }
     .sp-hud { font:inherit; font-weight:800; cursor:pointer; background:#fde68a; border:2px solid #f1c04a; border-radius:10px; padding:2px 6px; }
     .sp-hud.sup { background:linear-gradient(#fff3b0,#f7c948); border-color:#b8860b; }
     .ls-hud { font-weight:800; font-size:13px; color:#475569; text-decoration:none; white-space:nowrap; }
