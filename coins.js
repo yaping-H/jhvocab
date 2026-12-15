@@ -178,14 +178,50 @@
   }
   const spinBtns = () => (avail(false) > 0 ? `<button class="btn g-spinbtn" id="gSpin">🎰 拉霸！<span>還有 ${avail(false)} 次</span></button>` : '')
     + (avail(true) > 0 ? `<button class="btn g-spinbtn sup" id="gSpinS">🌟 超高級拉霸！<span>還有 ${avail(true)} 次</span></button>` : '');
+  // 結算畫面和冒險版一致（2026-12-15 使用者）：第一次就答對、金幣夠換哪個裝備、去商店／靈魚池
+  const goGame = h => SHOP + '?ret=' + encodeURIComponent(location.origin + location.pathname + '#cnr') + h;
+  if (GAMEON && !window.GAME_ITEMS) { const sc = document.createElement('script'); sc.src = 'game_items.js?v=' + ((window.SITE && window.SITE.pv) || '1'); document.head.appendChild(sc); }
+  function bestAffordable() {   // 跟冒險版 game.js bestAffordable 一樣
+    const g = rpg(), owned = g.owned || [], eq = g.eq || {}, have = balance(), IT = window.GAME_ITEMS || [];
+    const P = Object.fromEntries(IT.map(x => [x.id, x]));
+    let best = null;
+    for (const it of IT) {
+      if (owned.includes(it.id) || it.p > have) continue;
+      const cur = P[eq[it.s]];
+      if (cur && cur.p >= it.p) continue;
+      const capeA = it.s === 'cape', capeB = best && best.s === 'cape';
+      if (!best || (capeB && !capeA) || (capeA === capeB && it.p > best.p)) best = it;
+    }
+    return best;
+  }
+  function choiceHtml() {
+    const tk = parse(localStorage.getItem('jhvocab-game:tank')) || {}, fish = tk.fish || [];
+    const hungry = fish.filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length;   // 跟冒險版一樣：半飽以下算餓
+    return `<div class="g-choice2">
+        <a class="btn gbtn big" href="${goGame('#shop')}">🛒 去商店</a>
+        <a class="btn gbtn fish big ${hungry ? 'glow' : ''}" href="${goGame('#tank')}">${hungry ? '🍤 魚餓了，餵魚去' : fish.length ? '🐠 看我的靈魚池' : '🐠 去買第一條魚'}</a>
+      </div>`;
+  }
+  // 突破境界送靈石（和冒險版 LS_RATE.layerUp／realmUp 一樣；單位：下品幾顆）：記在 coinx 的 ls，冒險版打開時加進去
+  const LAYER_UP = [1, 1, 10, 10, 10, 10, 10, 10, 10], REALM_UP = [0, 10, 10, 10, 100, 100, 100, 100, 100];
+  function realmReward(big, ri) {
+    if (!GAMEON) return '';
+    const u = (big ? REALM_UP[ri] : LAYER_UP[ri]) || 1;
+    const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true);
+    return `+${lsTxt(u)}靈石`;
+  }
   function resultHtml(res) {
     if (!GAMEON) return '';
+    const up = bestAffordable();
     return `<div class="g-result">
       <div class="g-result-row">💰 這一組賺到 <b>${fmt(res.coins || 0)}</b> 金幣，目前共 <b>${fmt(balance())}</b></div>
+      ${res.q ? `<div class="g-result-row">🎯 第一次就答對：${res.ok} / ${res.q} 題（${Math.round((res.ok || 0) / res.q * 100)}%）</div>` : ''}
+      ${up ? `<p class="g-canbuy">🛒 金幣夠了，可以換「${up.n}」！</p>` : ''}
       ${res.ticket ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以到冒險版靈魚池參加活動一次）！</p>' : ''}
       ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次拉霸！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
       ${res.sup ? '<p class="g-spin-note sup">🌟 連續練完 3 組，送你 1 次超高級拉霸！</p>' : res.stk ? `<p class="muted small" style="margin:0">連續練完 ${res.stk} / 3 組新單字，再 ${3 - res.stk} 組送超高級拉霸（30 分鐘內接著練）。</p>` : ''}
       ${spinBtns()}
+      ${choiceHtml()}
     </div>`;
   }
   function bindResult() {
@@ -316,6 +352,10 @@
     .sp-hud.sup { background:linear-gradient(#fff3b0,#f7c948); border-color:#b8860b; }
     .ls-hud { font-weight:800; font-size:13px; color:#475569; text-decoration:none; white-space:nowrap; }
     .g-result { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+    .g-canbuy { text-align:center; font-weight:700; color:#8a5a00; margin:4px 0 0; }
+    .g-choice2 { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+    .g-choice2 .btn { font-size:18px; padding:14px 18px; flex:1 1 160px; max-width:280px; text-align:center; text-decoration:none; }
+    .g-choice2 .glow { box-shadow:0 0 0 3px #ffd43b, 0 0 14px #ffd43b; }
     .g-spin-note { margin:0; font-weight:800; color:#b45309; text-align:center; } .g-spin-note.sup { color:#8a5a00; }
     .g-spinbtn { background:linear-gradient(#ffd54a,#f59e0b); color:#5a3300; border:3px solid #b86e00; font-weight:800; box-shadow:0 4px 0 #b86e00; width:100%; font-size:18px; }
     .g-spinbtn span { font-size:14px; margin-left:8px; opacity:.85; } .g-spinbtn:disabled { filter:grayscale(.7); opacity:.6; box-shadow:none; }
@@ -340,6 +380,6 @@
   }
   hud();
   window.addEventListener('storage', e => { if (e.key === KEY || e.key === RPG) hud(); });
-  window.Game = GAMEON ? { earn, coins: balance, hud, streak, groupDone, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal }
+  window.Game = GAMEON ? { earn, coins: balance, hud, streak, groupDone, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward }
     : { earn, coins: balance, hud };
 })();
