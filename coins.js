@@ -279,7 +279,7 @@
     if (!el) { el = document.createElement('span'); el.id = 'spinHud'; cb.after(el); el.onclick = e => { const b = e.target.closest('[data-sp]'); if (b) openSpin(b.dataset.sp === '1'); }; }
     const n = avail(false), s = avail(true), ls = lsBal();
     const html = (ls ? `<a class="tank-hud ls-hud" href="${SHOP}?ret=${encodeURIComponent(location.origin + location.pathname + '#cnr')}#mine" title="我的靈石（在冒險版「我的角色」可以看、可以兌換）">${lsGems(ls)}</a>` : '')
-      + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="拉霸">🎰×${n}</button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="超高級拉霸">🌟×${s}</button>` : '');
+      + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="拉霸 ${n} 次"><span class="ls-g">🎰<b>${n}</b></span></button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="超高級拉霸 ${s} 次"><span class="ls-g">🌟<b>${s}</b></span></button>` : '');
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
   if (GAMEON) {
@@ -300,15 +300,15 @@
       #topbar > *, #spinHud > *{flex-shrink:0; white-space:nowrap} #spinHud{gap:4px}
       #topbar #title{font-size:16px} #topbar #crumb{font-size:14px}
       #coinHud{font-size:14px !important; padding:5px 7px !important; border-width:1.5px !important}
-      #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud{font-size:13px; padding:0 6px; height:32px; min-width:32px}
+      #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud{font-size:13px; padding:0 6px; height:32px; min-width:32px} #topbar .tank-hud.sp-hud{padding:0 !important; width:32px !important; font-size:17px}
       #topbar .tank-hud{width:32px; height:32px; font-size:17px}
       #topbar .char-hud svg{width:26px; height:26px}
-      #topbar #homeBtn{font-size:0; padding:0 6px; min-width:34px; min-height:34px} #topbar #homeBtn::before{content:"←"; font-size:24px}
+      #topbar #homeBtn{font-size:0; padding:0 2px; min-height:34px} #topbar #homeBtn::before{content:"← 單字術"; font-size:16px; font-weight:800}
       #topbar #hdRealm{font-size:13px !important; padding:5px 8px !important} #topbar #hdRealm .rl-bd-u{display:none}
       #topbar #hdGrowth{margin-left:auto; flex-shrink:0; font-size:13px !important; padding:5px 8px !important; gap:3px} #hdGrowth .gw-bd-l{display:none}
       #topbar #homeBtn, #topbar #coinHud, #topbar .tank-hud, #topbar #hdRealm, #topbar #hdGrowth{position:relative}
       #topbar #homeBtn::after, #topbar #coinHud::after, #topbar .tank-hud::after, #topbar #hdRealm::after, #topbar #hdGrowth::after{content:""; position:absolute; left:-2px; right:-2px; top:-8px; bottom:-8px} }
-    @media (max-width:400px){ #topbar{gap:3px !important} #coinHud{font-size:13px !important; padding:5px 5px !important} #topbar .tank-hud.ls-hud{gap:5px !important} #topbar #hdRealm{padding:5px 6px !important} #topbar #homeBtn{padding:0 3px; min-width:30px} #topbar #hdGrowth{padding:5px 6px !important} }
+    @media (max-width:400px){ #topbar{gap:3px !important} #coinHud{font-size:13px !important; padding:5px 5px !important} #topbar .tank-hud.ls-hud{gap:5px !important} #topbar #hdRealm{padding:5px 5px !important; font-size:12px !important} #topbar #hdGrowth{padding:5px 4px !important; font-size:12px !important} #topbar #homeBtn::before{content:"←單字術"; font-size:15px} #topbar{gap:2px !important; padding-right:3px !important} #coinHud{padding:5px 4px !important} }
     .sp-hud { font:inherit; font-weight:800; cursor:pointer; background:#fde68a; border:2px solid #f1c04a; border-radius:10px; padding:2px 6px; }
     .sp-hud.sup { background:linear-gradient(#fff3b0,#f7c948); border-color:#b8860b; }
     .ls-hud { font-weight:800; font-size:13px; color:#475569; text-decoration:none; white-space:nowrap; }
