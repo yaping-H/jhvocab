@@ -102,6 +102,7 @@
   // 上方 🐠：有活動可以參加（有活動券或金幣夠）就閃得明顯一點，第一次進來再出一個提示「魚缸有活動囉！」；
   // 一開始練習（閃卡、測驗、背單字）提示就收掉，不會蓋到練習（2026-12-15 使用者）
   let evtGone = false;
+  addEventListener('pageshow', e => { if (e.persisted) hud(); });   // 從冒險版按返回、瀏覽器直接還原原畫面時，上方金幣更新
   function evtHint(fb, on, can, hung) {   // hung：幾條魚餓了（半飽以下）→ 小閃一下＋提示「魚餓了」
     fb.classList.toggle('evt', !!on); fb.classList.toggle('hung', !on && !!hung);
     const show = on || hung;
@@ -115,7 +116,7 @@
       setTimeout(() => { evtGone = true; h.remove(); }, 5000);   // 提示字出現 5 秒就收（按鈕繼續閃）（2026-12-15 使用者）
       const watch = setInterval(() => { if (!document.getElementById('evtTip')) return clearInterval(watch); if (busy()) { evtGone = true; h.remove(); clearInterval(watch); } else place(); }, 400);
     }
-    const place = () => { const r = fb.getBoundingClientRect(); if (!r.width) { h.style.display = 'none'; return; } h.style.display = ''; h.style.top = (r.bottom + 8) + 'px'; h.style.left = Math.max(6, Math.min(innerWidth - h.offsetWidth - 6, r.left + r.width / 2 - h.offsetWidth / 2)) + 'px'; h.style.setProperty('--ax', (r.left + r.width / 2 - parseFloat(h.style.left)) + 'px'); };
+    const place = () => { const r = fb.getBoundingClientRect(); if (!r.width || document.getElementById('fkTank')) { h.style.display = 'none'; return; } h.style.display = ''; h.style.top = (r.bottom + 8) + 'px'; h.style.left = Math.max(6, Math.min(innerWidth - h.offsetWidth - 6, r.left + r.width / 2 - h.offsetWidth / 2)) + 'px'; h.style.setProperty('--ax', (r.left + r.width / 2 - parseFloat(h.style.left)) + 'px'); };
     place();
   }
   function float(n) {
@@ -362,10 +363,10 @@
     #hdTank { position:relative; } .tk-b { position:absolute; right:-5px; top:-5px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#e03131; color:#fff; font:800 11px/16px sans-serif; text-align:center; box-sizing:border-box; box-shadow:0 0 0 2px #fff; animation:tkB 1.4s ease-in-out infinite; }
     @keyframes tkB { 50% { transform:scale(1.15); } }
     #topbar .tank-hud.evt, .tank-hud.evt { animation: evtB 0.9s ease-in-out infinite; }
-    @keyframes evtB { 0%,100% { box-shadow: 0 0 0 2px #ffd43b, 0 0 6px 2px rgba(255,180,0,.6); transform: scale(1); } 50% { box-shadow: 0 0 0 3px #ff922b, 0 0 16px 6px rgba(255,120,0,.85); transform: scale(1.15); } }
+    @keyframes evtB { 0%,100% { box-shadow: 0 0 0 1px rgba(255,170,40,.35); } 50% { box-shadow: 0 0 0 2px rgba(255,146,43,.7), 0 0 5px 1px rgba(255,146,43,.35); } }
     #evtTip { position: fixed; z-index: 9000; background: #ff922b; color: #fff; border: none; border-radius: 12px; padding: 7px 12px; font: 800 15px/1.2 sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; animation: evtT 1.2s ease-in-out infinite; }
     #evtTip::before { content: ""; position: absolute; top: -7px; left: calc(var(--ax, 50%) - 7px); border: 7px solid transparent; border-top: 0; border-bottom-color: #ff922b; }
-    @keyframes evtT { 50% { transform: translateY(3px); } }#topbar .tank-hud.hung, .tank-hud.hung { animation: hungB 1.6s ease-in-out infinite; } @keyframes hungB { 50% { box-shadow: 0 0 0 2px #74c0fc, 0 0 8px 2px rgba(80,160,255,.6); } } #evtTip { text-align: left; }
+    @keyframes evtT { 50% { transform: translateY(3px); } }#topbar .tank-hud.hung, .tank-hud.hung { animation: hungB 1.6s ease-in-out infinite; } @keyframes hungB { 50% { box-shadow: 0 0 0 1.5px rgba(116,192,252,.75); } } #evtTip { text-align: left; }
     .ls-g { position:relative; display:inline-flex; } .ls-g svg { vertical-align:0 !important; }
     .ls-g b { position:absolute; right:-6px; bottom:-3px; min-width:13px; height:13px; padding:0 3px; border-radius:7px; background:#334155; color:#fff; font-size:10px; line-height:13px; text-align:center; font-weight:800; box-sizing:border-box; }
     #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud { width:auto !important; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
