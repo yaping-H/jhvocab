@@ -190,7 +190,10 @@
   function groupDone(q, wasNew) {
     const r = { spin: 0, sup: 0, reason: '' };
     if (!GAMEON) return r;
-    if (!wasNew) { r.reason = '這組之前練過了，再練一次不算拉霸的題數（答對新的題目一樣有金幣）。'; return r; }
+    if (!wasNew) {
+      r.reason = '這組之前練過了，再練一次不算拉霸的題數（答對新的題目一樣有金幣）。';
+      return r;
+    }
     const st = parse(localStorage.getItem('spin-local')) || { q: 0, n: 0, t: 0 };
     const [x, o] = mine();
     // 活動券（2026-12-15 使用者，和冒險版一樣）：第一次練完一組新單字（至少答 10 題）送 1 張；記在 o.tk，冒險版 credit 時加進去
@@ -238,6 +241,15 @@
     const u = (big ? REALM_UP[ri] : LAYER_UP[ri]) || 1;
     const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true);
     return `+${lsTxt(u)}靈石`;
+  }
+  // 鑰匙拼圖（2026-12-16 使用者，和冒險版一樣）：每天完成今日任務送 1 片（一天最多 1 片）；記在 o.kp，冒險版 credit 時加進去
+  function dailyPiece() {
+    if (!GAMEON) return null;
+    const d = new Date().toLocaleDateString('sv');
+    if (localStorage.getItem('kp-day') === d) return null;
+    localStorage.setItem('kp-day', d);
+    const [x, o] = mine(); o.kp = (o.kp || 0) + 1; put(x); hud();
+    return { kp: null };
   }
   function resultHtml(res) {
     if (!GAMEON) return '';
@@ -367,6 +379,7 @@
     #evtTip { position: fixed; z-index: 9000; background: #ff922b; color: #fff; border: none; border-radius: 12px; padding: 7px 12px; font: 800 15px/1.2 sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; animation: evtT 1.2s ease-in-out infinite; }
     #evtTip::before { content: ""; position: absolute; top: -7px; left: calc(var(--ax, 50%) - 7px); border: 7px solid transparent; border-top: 0; border-bottom-color: #ff922b; }
     @keyframes evtT { 50% { transform: translateY(3px); } }#topbar .tank-hud.hung, .tank-hud.hung { animation: hungB 1.6s ease-in-out infinite; } @keyframes hungB { 50% { box-shadow: 0 0 0 1.5px rgba(116,192,252,.75); } } #evtTip { text-align: left; }
+    .g-chestbtn { background:linear-gradient(#ffd43b,#e8a400); color:#5c2e10; text-decoration:none; }
     .ls-g { position:relative; display:inline-flex; } .ls-g svg { vertical-align:0 !important; }
     .ls-g b { position:absolute; right:-6px; bottom:-3px; min-width:13px; height:13px; padding:0 3px; border-radius:7px; background:#334155; color:#fff; font-size:10px; line-height:13px; text-align:center; font-weight:800; box-sizing:border-box; }
     #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud { width:auto !important; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
@@ -416,6 +429,6 @@
   }
   hud();
   window.addEventListener('storage', e => { if (e.key === KEY || e.key === RPG) hud(); });
-  window.Game = GAMEON ? { earn, coins: balance, hud, streak, groupDone, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward }
+  window.Game = GAMEON ? { earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward }
     : { earn, coins: balance, hud };
 })();
