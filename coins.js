@@ -304,7 +304,7 @@
       #topbar .tank-hud{width:32px; height:32px; font-size:17px}
       #topbar .char-hud svg{width:26px; height:26px}
       #topbar #homeBtn{font-size:0; padding:0 2px; min-height:34px} #topbar #homeBtn::before{content:"← 單字術"; font-size:16px; font-weight:800}
-      #topbar #hdRealm{font-size:13px !important; padding:5px 8px !important} #topbar #hdRealm .rl-bd-u{display:none}
+      #topbar #hdRealm{font-size:13px !important; padding:5px 8px !important} #topbar #hdRealm .rl-bd-u{font-size:12px; opacity:.8}
       #topbar #hdGrowth{margin-left:auto; flex-shrink:0; font-size:13px !important; padding:5px 8px !important; gap:3px} #hdGrowth .gw-bd-l{display:none}
       #topbar #homeBtn, #topbar #coinHud, #topbar .tank-hud, #topbar #hdRealm, #topbar #hdGrowth{position:relative}
       #topbar #homeBtn::after, #topbar #coinHud::after, #topbar .tank-hud::after, #topbar #hdRealm::after, #topbar #hdGrowth::after{content:""; position:absolute; left:-2px; right:-2px; top:-8px; bottom:-8px} }
