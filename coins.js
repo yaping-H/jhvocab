@@ -46,6 +46,7 @@
   }
 
   const st = document.createElement('style');
+  { const t = document.getElementById('title'); if (t) t.textContent = t.textContent.replace('-影音互動', ''); }   // 最上面只寫「單字術」（2026-12-15 使用者）
   st.textContent = `#coinHud { font-weight:800; color:#8a5a00; background:#fff4d6; border:2px solid #f1c04a; border-radius:10px; padding:3px 10px; font-size:16px; white-space:nowrap; text-decoration:none; }
   #coinHud.bump { animation: cx-bump .45s ease-out; }
   @keyframes cx-bump { 0% { transform:scale(1); } 40% { transform:scale(1.25); } 100% { transform:scale(1); } }
@@ -284,8 +285,19 @@
     @keyframes gStreakPop { 0% { transform:scale(.6); } 60% { transform:scale(1.25); } 100% { transform:scale(1); } }
     @media (max-width: 700px) { #gStreak { left:0; right:0; margin:0 auto; width:max-content; max-width:calc(100vw - 24px); text-align:center; } }
     #spinHud { display:inline-flex; gap:4px; align-items:center; }
-    #topbar .ls-hud, #topbar .sp-hud { width:auto; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
-    @media (max-width:600px){ #topbar{flex-wrap:wrap; row-gap:6px; height:auto} #topbar > *, #spinHud > *{flex-shrink:0; white-space:nowrap} }
+    #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud { width:auto !important; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
+    /* 手機：全部擠在同一排，縮小一點（2026-12-15 使用者：「我還是希望能一排 不要太占空間」） */
+    @media (max-width:600px){ #topbar{flex-wrap:nowrap; gap:4px !important; padding-left:6px !important; padding-right:6px !important}
+      #topbar > *, #spinHud > *{flex-shrink:0; white-space:nowrap} #spinHud{gap:3px}
+      #topbar #title{font-size:16px} #topbar #crumb{font-size:14px}
+      #coinHud{font-size:13px !important; padding:2px 5px !important; border-width:1.5px !important}
+      #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud{font-size:12px; padding:0 5px; height:26px; min-width:0}
+      #topbar .tank-hud{width:26px; height:26px; font-size:15px}
+      #topbar .char-hud svg{width:22px; height:22px}
+      #topbar #homeBtn{font-size:0; padding:0 2px} #topbar #homeBtn::before{content:"←"; font-size:22px}
+      #topbar #hdRealm{font-size:12px !important; padding:2px 7px !important; min-height:0} #topbar #hdRealm .rl-bd-u{display:none}
+      #topbar #hdGrowth{margin-left:auto; flex-shrink:0; font-size:12px !important; padding:2px 6px 2px 3px !important; gap:3px} #hdGrowth .gw-bd-l{display:none} #hdGrowth .gw-bd-ring{width:18px; height:18px} }
+    @media (max-width:400px){ #topbar{gap:3px !important; padding-left:4px !important; padding-right:4px !important} #coinHud{font-size:12px !important; padding:2px 4px !important} #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud{padding:0 4px; font-size:11px} #topbar .tank-hud{width:24px; height:24px} #topbar .char-hud svg{width:20px; height:20px} }
     .sp-hud { font:inherit; font-weight:800; cursor:pointer; background:#fde68a; border:2px solid #f1c04a; border-radius:10px; padding:2px 6px; }
     .sp-hud.sup { background:linear-gradient(#fff3b0,#f7c948); border-color:#b8860b; }
     .ls-hud { font-weight:800; font-size:13px; color:#475569; text-decoration:none; white-space:nowrap; }
