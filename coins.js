@@ -94,20 +94,20 @@
       const g = rpg(), xs = ledger().s || {}, tkx = g.tkx || {};
       let tk = (g.tickets || []).filter(t => !t.u).length;
       for (const [d, o] of Object.entries(xs)) tk += Math.max(0, (o.tk || 0) - (tkx[d] || 0));   // 單字術給了、還沒進冒險版的活動券
-      evtHint(fb2, tk > 0 || balance() >= 20000); }
+      evtHint(fb2, true, tk > 0 || balance() >= 20000); }   // 有活動就閃（沒錢才會去賺，2026-12-15 使用者）
     try { spinHud(); } catch (e) { /* */ }
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
   // 上方 🐠：有活動可以參加（有活動券或金幣夠）就閃得明顯一點，第一次進來再出一個提示「魚缸有活動囉！」；
   // 一開始練習（閃卡、測驗、背單字）提示就收掉，不會蓋到練習（2026-12-15 使用者）
   let evtGone = false;
-  function evtHint(fb, on) {
+  function evtHint(fb, on, can) {
     fb.classList.toggle('evt', !!on);
     let h = document.getElementById('evtTip');
     const busy = () => (window.Practice && Practice.active) || document.querySelector('#fc, .gnav, .cnr-play, .pr, #plQ, .rl-ov');
     if (!on || evtGone || busy()) { if (h) h.remove(); if (on && busy()) evtGone = true; return; }
     if (!h) {
-      h = document.createElement('button'); h.id = 'evtTip'; h.type = 'button'; h.textContent = '🎉 魚缸有活動囉！';
+      h = document.createElement('button'); h.id = 'evtTip'; h.type = 'button'; h.textContent = can ? '🎉 魚缸有活動囉！' : '🎉 魚缸有活動囉！快去賺金幣參加';
       h.onclick = () => { evtGone = true; h.remove(); fb.click(); };
       document.body.appendChild(h);
       const watch = setInterval(() => { if (!document.getElementById('evtTip')) return clearInterval(watch); if (busy()) { evtGone = true; h.remove(); clearInterval(watch); } else place(); }, 400);
