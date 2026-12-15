@@ -164,6 +164,8 @@
     if (!wasNew) { r.reason = '這組之前練過了，再練一次不算拉霸的題數（答對新的題目一樣有金幣）。'; return r; }
     const st = parse(localStorage.getItem('spin-local')) || { q: 0, n: 0, t: 0 };
     const [x, o] = mine();
+    // 活動券（2026-12-15 使用者，和冒險版一樣）：第一次練完一組新單字（至少答 10 題）送 1 張；記在 o.tk，冒險版 credit 時加進去
+    if ((q || 0) >= 10) { o.tk = (o.tk || 0) + 1; r.ticket = 1; }
     st.q += q || 0;
     if (st.q >= 20) { o.n = (o.n || 0) + 1; st.q = 0; r.spin = 1; }
     else r.reason = `拉霸題數：${st.q} / 20，練下一組新單字會接著算。`;
@@ -180,6 +182,7 @@
     if (!GAMEON) return '';
     return `<div class="g-result">
       <div class="g-result-row">💰 這一組賺到 <b>${fmt(res.coins || 0)}</b> 金幣，目前共 <b>${fmt(balance())}</b></div>
+      ${res.ticket ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以到冒險版靈魚池參加活動一次）！</p>' : ''}
       ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次拉霸！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
       ${res.sup ? '<p class="g-spin-note sup">🌟 連續練完 3 組，送你 1 次超高級拉霸！</p>' : res.stk ? `<p class="muted small" style="margin:0">連續練完 ${res.stk} / 3 組新單字，再 ${3 - res.stk} 組送超高級拉霸（30 分鐘內接著練）。</p>` : ''}
       ${spinBtns()}
