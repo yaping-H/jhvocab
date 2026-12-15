@@ -284,6 +284,8 @@
     @keyframes gStreakPop { 0% { transform:scale(.6); } 60% { transform:scale(1.25); } 100% { transform:scale(1); } }
     @media (max-width: 700px) { #gStreak { left:0; right:0; margin:0 auto; width:max-content; max-width:calc(100vw - 24px); text-align:center; } }
     #spinHud { display:inline-flex; gap:4px; align-items:center; }
+    #topbar .ls-hud, #topbar .sp-hud { width:auto; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
+    @media (max-width:600px){ #topbar{flex-wrap:wrap; row-gap:6px; height:auto} #topbar > *, #spinHud > *{flex-shrink:0; white-space:nowrap} }
     .sp-hud { font:inherit; font-weight:800; cursor:pointer; background:#fde68a; border:2px solid #f1c04a; border-radius:10px; padding:2px 6px; }
     .sp-hud.sup { background:linear-gradient(#fff3b0,#f7c948); border-color:#b8860b; }
     .ls-hud { font-weight:800; font-size:13px; color:#475569; text-decoration:none; white-space:nowrap; }
