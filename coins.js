@@ -94,20 +94,22 @@
       const g = rpg(), xs = ledger().s || {}, tkx = g.tkx || {};
       let tk = (g.tickets || []).filter(t => !t.u).length;
       for (const [d, o] of Object.entries(xs)) tk += Math.max(0, (o.tk || 0) - (tkx[d] || 0));   // 單字術給了、還沒進冒險版的活動券
-      evtHint(fb2, true, tk > 0 || balance() >= 20000); }   // 有活動就閃（沒錢才會去賺，2026-12-15 使用者）
+      let hg = 0; try { hg = (((JSON.parse(localStorage.getItem('jhvocab-game:tank') || 'null') || {}).fish) || []).filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length; } catch (e) { /* */ }
+      evtHint(fb2, true, tk > 0 || balance() >= 20000, hg); }   // 有活動就閃（沒錢才會去賺，2026-12-15 使用者）
     try { spinHud(); } catch (e) { /* */ }
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
   // 上方 🐠：有活動可以參加（有活動券或金幣夠）就閃得明顯一點，第一次進來再出一個提示「魚缸有活動囉！」；
   // 一開始練習（閃卡、測驗、背單字）提示就收掉，不會蓋到練習（2026-12-15 使用者）
   let evtGone = false;
-  function evtHint(fb, on, can) {
-    fb.classList.toggle('evt', !!on);
+  function evtHint(fb, on, can, hung) {   // hung：幾條魚餓了（半飽以下）→ 小閃一下＋提示「魚餓了」
+    fb.classList.toggle('evt', !!on); fb.classList.toggle('hung', !on && !!hung);
+    const show = on || hung;
     let h = document.getElementById('evtTip');
     const busy = () => (window.Practice && Practice.active) || document.querySelector('#fc, .gnav, .cnr-play, .pr, #plQ, .rl-ov');
-    if (!on || evtGone || busy()) { if (h) h.remove(); if (on && busy()) evtGone = true; return; }
+    if (!show || evtGone || busy()) { if (h) h.remove(); if (show && busy()) evtGone = true; return; }
     if (!h) {
-      h = document.createElement('button'); h.id = 'evtTip'; h.type = 'button'; h.textContent = can ? '🎉 魚缸有活動囉！' : '🎉 魚缸有活動囉！快去賺金幣參加';
+      h = document.createElement('button'); h.id = 'evtTip'; h.type = 'button'; h.innerHTML = [hung ? `🍤 ${hung} 條魚餓了，快去餵！` : '', on ? (can ? '🎉 魚缸有活動囉！' : '🎉 魚缸有活動囉！快去賺金幣參加') : ''].filter(Boolean).join('<br>');
       h.onclick = () => { evtGone = true; h.remove(); fb.click(); };
       document.body.appendChild(h);
       const watch = setInterval(() => { if (!document.getElementById('evtTip')) return clearInterval(watch); if (busy()) { evtGone = true; h.remove(); clearInterval(watch); } else place(); }, 400);
@@ -362,7 +364,7 @@
     @keyframes evtB { 0%,100% { box-shadow: 0 0 0 2px #ffd43b, 0 0 6px 2px rgba(255,180,0,.6); transform: scale(1); } 50% { box-shadow: 0 0 0 3px #ff922b, 0 0 16px 6px rgba(255,120,0,.85); transform: scale(1.15); } }
     #evtTip { position: fixed; z-index: 9000; background: #ff922b; color: #fff; border: none; border-radius: 12px; padding: 7px 12px; font: 800 15px/1.2 sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; animation: evtT 1.2s ease-in-out infinite; }
     #evtTip::before { content: ""; position: absolute; top: -7px; left: calc(var(--ax, 50%) - 7px); border: 7px solid transparent; border-top: 0; border-bottom-color: #ff922b; }
-    @keyframes evtT { 50% { transform: translateY(3px); } }
+    @keyframes evtT { 50% { transform: translateY(3px); } }#topbar .tank-hud.hung, .tank-hud.hung { animation: hungB 1.6s ease-in-out infinite; } @keyframes hungB { 50% { box-shadow: 0 0 0 2px #74c0fc, 0 0 8px 2px rgba(80,160,255,.6); } } #evtTip { text-align: left; }
     .ls-g { position:relative; display:inline-flex; } .ls-g svg { vertical-align:0 !important; }
     .ls-g b { position:absolute; right:-6px; bottom:-3px; min-width:13px; height:13px; padding:0 3px; border-radius:7px; background:#334155; color:#fff; font-size:10px; line-height:13px; text-align:center; font-weight:800; box-sizing:border-box; }
     #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud { width:auto !important; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
