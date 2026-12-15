@@ -84,6 +84,7 @@
       const AC = ['', '#63e6be', '#ffd43b', '#b197fc', '#f783ac', '#ff8787', '#ffa94d', '#ffe066', '#ffffff'][ri] || '';
       cb.style.boxShadow = AC ? `0 0 0 2px ${AC}, 0 0 8px ${AC}` : '';
     }
+    try { spinHud(); } catch (e) { /* */ }
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
   function float(n) {
@@ -93,7 +94,223 @@
     f.style.left = r.left + 'px'; f.style.top = (r.bottom + 4) + 'px';
     document.body.appendChild(f); setTimeout(() => f.remove(), 1100);
   }
+
+  /* ---- 冒險版的拉霸、連對靈石，在單字術也有（2026-12-15 使用者） ----
+     單字術沒有冒險版的程式，不能直接改冒險版的存檔（會蓋掉）。所以記在同一份 coinx 的 s[這台裝置]：
+       n／u：送的／用掉的拉霸次數，ss／su：超高級拉霸，ls：連對掉的下品靈石，pz：在這裡拉到的獎品（照順序）
+     這些數字只會變多（同步時取大的），冒險版打開時（game.js credit）把差的算進冒險版的存檔。
+     這裡顯示的次數＝冒險版的次數＋這邊還沒算進去的。只有接冒險版的網站（SITE.shop）才開。 */
+  const GAMEON = !!SHOP;
+  const rpg = () => parse(localStorage.getItem(RPG)) || {};
+  const mine = () => { const x = ledger(); x.d = x.d || {}; x.s = x.s || {}; const o = x.s[dev] = x.s[dev] || {}; return [x, o]; };
+  const put = x => localStorage.setItem(KEY, JSON.stringify(x));
+  function avail(sup) {
+    const g = rpg(), x = ledger(), cr = (sup ? g.sspx : g.spx) || {};
+    let a = (sup ? g.sspins : g.spins) || 0;
+    for (const [d, o] of Object.entries(x.s || {})) a += (sup ? (o.ss || 0) - (o.su || 0) : (o.n || 0) - (o.u || 0)) - (cr[d] || 0);
+    return Math.max(0, a);
+  }
+  const LSV = { 1: '下品', 10: '中品', 100: '上品' };
+  function lsBal() {
+    const g = rpg(), x = ledger();
+    let a = g.ls || 0;
+    for (const [d, o] of Object.entries(x.s || {})) {
+      a += Math.max(0, (o.ls || 0) - ((g.lsx || {})[d] || 0));
+      for (const k of (o.pz || []).slice((g.pzx || {})[d] || 0)) if (/^ls:/.test(k)) a += +k.slice(3);
+    }
+    return a;
+  }
+  const lsTxt = u => { const o = []; let r = u; for (const [k, v] of [['極品', 1000], ['上品', 100], ['中品', 10], ['下品', 1]]) { const c = Math.floor(r / v); if (c) { o.push(`${c} ${k}`); r -= c * v; } } return o.slice(0, 1).join(' ') || '0'; };
+  // 音效（跟冒險版一樣的方波小音樂）
+  let AC = null;
+  function tone(seq, vol = 0.06) {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = AC.currentTime;
+      for (const [f, at, dur] of seq) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f;
+        g.gain.setValueAtTime(vol, t0 + at); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur); o.connect(g); g.connect(AC.destination); o.start(t0 + at); o.stop(t0 + at + dur + 0.02); }
+    } catch (e) { /* */ }
+  }
+  const chime = () => tone([[523, 0, 0.1], [659, 0.08, 0.1], [784, 0.16, 0.1], [1047, 0.24, 0.3]]);
+  const win = () => tone([[523, 0, 0.15], [659, 0.15, 0.15], [784, 0.3, 0.15], [1047, 0.45, 0.5]], 0.07);
+  const ICON = (c = ['#eef2f6', '#9aa5b1'], w = 18) => `<svg viewBox="0 0 20 24" width="${w}" height="${Math.round(w * 1.2)}" style="vertical-align:-4px"><path d="M10 0 L18 7 L15 22 L5 22 L2 7Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.6"/><path d="M10 0 L10 22 M2 7 L18 7" stroke="${c[1]}" stroke-width=".9" opacity=".6"/></svg>`;
+  const LSCOL = { 1: ['#eef2f6', '#9aa5b1'], 10: ['#7bd88f', '#2f9e44'], 100: ['#74c0fc', '#1c64d9'] };
+
+  // 連對：第一次就答對 +1，答錯歸零；連對 10 題掉 1 顆下品靈石（和冒險版一樣）
+  let combo = 0;
+  function streak(ok) {
+    if (!GAMEON) return;
+    combo = ok ? combo + 1 : 0;
+    let el = document.getElementById('gStreak');
+    if (!el) { el = document.createElement('div'); el.id = 'gStreak'; document.body.appendChild(el); }
+    if (combo >= 10) {
+      combo = 0;
+      const [x, o] = mine(); o.ls = (o.ls || 0) + 1; put(x);
+      el.innerHTML = ICON() + ' 連對 10 題！掉了 1 顆下品靈石'; el.className = 'drop'; el.hidden = false;
+      chime(); hud(true);
+      setTimeout(() => { if (!combo) el.hidden = true; }, 2800);
+      return;
+    }
+    el.className = ''; el.hidden = combo < 2;
+    el.innerHTML = `🔥 連對 <b>${combo}</b><small> / 10</small>`;
+  }
+  // 拉霸怎麼拿（和冒險版 game.js groupDone 一樣）：新組答的題目累計滿 20 題送 1 次（送了就歸零）；連續練完 3 組新的送超高級拉霸
+  function groupDone(q, wasNew) {
+    const r = { spin: 0, sup: 0, reason: '' };
+    if (!GAMEON) return r;
+    if (!wasNew) { r.reason = '這組之前練過了，再練一次不算拉霸的題數（答對新的題目一樣有金幣）。'; return r; }
+    const st = parse(localStorage.getItem('spin-local')) || { q: 0, n: 0, t: 0 };
+    const [x, o] = mine();
+    st.q += q || 0;
+    if (st.q >= 20) { o.n = (o.n || 0) + 1; st.q = 0; r.spin = 1; }
+    else r.reason = `拉霸題數：${st.q} / 20，練下一組新單字會接著算。`;
+    const now = Date.now();
+    st.n = now - (st.t || 0) <= 30 * 60 * 1000 ? (st.n || 0) + 1 : 1; st.t = now;
+    if (st.n >= 3) { o.ss = (o.ss || 0) + 1; st.n = 0; r.sup = 1; }
+    r.stk = st.n;
+    localStorage.setItem('spin-local', JSON.stringify(st)); put(x); hud();
+    return r;
+  }
+  const spinBtns = () => (avail(false) > 0 ? `<button class="btn g-spinbtn" id="gSpin">🎰 拉霸！<span>還有 ${avail(false)} 次</span></button>` : '')
+    + (avail(true) > 0 ? `<button class="btn g-spinbtn sup" id="gSpinS">🌟 超高級拉霸！<span>還有 ${avail(true)} 次</span></button>` : '');
+  function resultHtml(res) {
+    if (!GAMEON) return '';
+    return `<div class="g-result">
+      <div class="g-result-row">💰 這一組賺到 <b>${fmt(res.coins || 0)}</b> 金幣，目前共 <b>${fmt(balance())}</b></div>
+      ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次拉霸！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
+      ${res.sup ? '<p class="g-spin-note sup">🌟 連續練完 3 組，送你 1 次超高級拉霸！</p>' : res.stk ? `<p class="muted small" style="margin:0">連續練完 ${res.stk} / 3 組新單字，再 ${3 - res.stk} 組送超高級拉霸（30 分鐘內接著練）。</p>` : ''}
+      ${spinBtns()}
+    </div>`;
+  }
+  function bindResult() {
+    const a = document.getElementById('gSpin'), b = document.getElementById('gSpinS');
+    if (a) a.onclick = () => openSpin(false);
+    if (b) b.onclick = () => openSpin(true);
+  }
+
+  // 拉霸畫面（蓋在上面的視窗）；獎品清單 prizes.js 第一次拉的時候才載入（不拖慢開網站）
+  function loadPrizes() {
+    if (window.PRIZES) return Promise.resolve(window.PRIZES);
+    return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'prizes.js?v=' + ((window.SITE && window.SITE.pv) || '1'); s.onload = () => ok(window.PRIZES); s.onerror = bad; document.head.appendChild(s); });
+  }
+  const ODDS = { n: [[0.30, 'coin:1000'], [0.60, 'ls:1']], s: [[0.30, 'coin:2000'], [0.60, 'ls:1'], [0.70, 'ls:10'], [0.71, 'ls:100']] };
+  function special(k) {
+    const [a, v] = k.split(':'), n = +v;
+    return a === 'coin' ? { key: k, n: `${fmt(n)} 金幣`, svg: '<span class="g-sl-emo">💰</span>' } : { key: k, n: `1 顆${LSV[n]}靈石`, svg: ICON(LSCOL[n], 44) };
+  }
+  function pick(P, sup) {
+    const r = Math.random();
+    for (const [p, k] of ODDS[sup ? 's' : 'n']) if (r < p) return special(k);
+    const pool = Math.random() < 0.5 ? P.gear : P.tank;
+    const tot = pool.reduce((a, x) => a + 1 / x.p, 0);
+    let q = Math.random() * tot;
+    for (const x of pool) { q -= 1 / x.p; if (q <= 0) return x; }
+    return pool[0];
+  }
+  let spinning = false;
+  async function openSpin(sup) {
+    let P;
+    try { P = await loadPrizes(); } catch (e) { alert('拉霸載入失敗，請檢查網路再試一次'); return; }
+    if (!avail(sup) && avail(!sup)) sup = !sup;
+    let box = document.getElementById('cxSpin');
+    if (!box) { box = document.createElement('div'); box.id = 'cxSpin'; document.body.appendChild(box); }
+    const all = [...P.gear, ...P.tank, ...ODDS[sup ? 's' : 'n'].map(([, k]) => special(k))];
+    const rnd = () => all[Math.floor(Math.random() * all.length)];
+    box.innerHTML = `<div class="cx-sp-card g-slot-page ${sup ? 'sup' : ''}">
+      <div class="cx-sp-h"><b>${sup ? '🌟 超高級拉霸' : '🎰 拉霸'}</b><span>還有 <b id="cxLeft">${avail(sup)}</b> 次</span></div>
+      ${avail(false) > 0 && avail(true) > 0 ? `<div class="cx-sp-sw"><button class="${sup ? '' : 'on'}" data-s="0">🎰 拉霸 ×${avail(false)}</button><button class="${sup ? 'on' : ''}" data-s="1">🌟 超高級 ×${avail(true)}</button></div>` : ''}
+      <p class="muted small" style="margin:0">${sup ? '30% 2,000 金幣、30% 下品靈石、10% 中品、1% 上品，其他是商店的東西。' : '30% 1,000 金幣、30% 下品靈石，其他是裝備和靈魚池的東西（越貴越難抽到）。'}一定會中獎，獎品放進冒險版（同一個帳號）。</p>
+      <div class="g-slotm"><div class="g-reel"></div><div class="g-reel"></div><div class="g-reel"></div></div>
+      <div id="cxRes" class="g-slot-res"></div>
+      <div class="cx-sp-btns"><button class="btn g-spinbtn ${sup ? 'sup' : ''}" id="cxGo">${avail(sup) > 0 ? '🎰 拉下去！' : '沒有次數了'}</button><button class="btn ghost" id="cxClose">關閉</button></div>
+    </div>`;
+    box.hidden = false;
+    const reels = [...box.querySelectorAll('.g-reel')];
+    reels.forEach(r => (r.innerHTML = rnd().svg));
+    box.querySelectorAll('[data-s]').forEach(b => (b.onclick = () => { if (!spinning) openSpin(b.dataset.s === '1'); }));
+    box.querySelector('#cxClose').onclick = () => { if (!spinning) { box.hidden = true; box.innerHTML = ''; hud(); } };
+    const go = box.querySelector('#cxGo');
+    go.disabled = !avail(sup);
+    go.onclick = () => {
+      if (spinning || !avail(sup)) return;
+      spinning = true; go.disabled = true;
+      const prize = pick(P, sup), [x, o] = mine(), t = today();
+      if (sup) o.su = (o.su || 0) + 1; else o.u = (o.u || 0) + 1;
+      if (/^coin:/.test(prize.key)) { const m = x.d[dev] = x.d[dev] || {}; m[t] = (m[t] || 0) + +prize.key.slice(5); }
+      (o.pz = o.pz || []).push(prize.key);   // 金幣也記一筆（冒險版跳過，金幣已經在 d 裡）
+      put(x);
+      box.querySelector('#cxLeft').textContent = avail(sup);
+      box.querySelector('#cxRes').innerHTML = '';
+      const stopAt = [900, 1400, 1900], t0 = Date.now();
+      reels.forEach(r => r.classList.add('spin'));
+      const timer = setInterval(() => {
+        const dt = Date.now() - t0;
+        reels.forEach((r, i) => {
+          if (!r.classList.contains('spin')) return;
+          if (dt >= stopAt[i]) { r.classList.remove('spin'); r.innerHTML = prize.svg; tone([[392 + i * 131, 0, 0.08]], 0.05); } else r.innerHTML = rnd().svg;
+        });
+        if (dt >= stopAt[2]) { clearInterval(timer); done(); }
+      }, 90);
+      function done() {
+        const g = rpg(), [k, id] = prize.key.split(':');
+        const have = (k === 'gear' && (g.owned || []).includes(id));
+        const msg = /^(coin|ls)$/.test(k) ? `🎉 抽到 <b>${prize.n}</b>！` : have ? `抽到「${prize.n}」！你已經有了，會放進冒險版的「📦 重複的獎品」，可以到商店賣（半價）`
+          : `🎉 抽到「${prize.n}」！打開冒險版就會收到`;
+        box.querySelector('#cxRes').innerHTML = `<div class="g-slot-prize ${have ? 'dup' : ''}"><div class="g-slot-pic">${prize.svg}</div><div>${msg}</div></div>`;
+        win(); hud(true);
+        spinning = false;
+        go.disabled = !avail(sup);
+        go.textContent = avail(sup) > 0 ? '🎰 再拉一次！' : '沒有次數了';
+        if (!avail(sup) && avail(!sup)) { go.disabled = false; go.textContent = sup ? '🎰 去拉一般拉霸' : '🌟 去拉超高級拉霸'; go.onclick = () => openSpin(!sup); }
+      }
+    };
+  }
+  // 上面一排：有拉霸次數就出現按鈕；靈石數量
+  function spinHud() {
+    if (!GAMEON) return;
+    const bar = document.getElementById('topbar'), cb = document.getElementById('coinHud'); if (!bar || !cb) return;
+    let el = document.getElementById('spinHud');
+    if (!el) { el = document.createElement('span'); el.id = 'spinHud'; cb.after(el); el.onclick = e => { const b = e.target.closest('[data-sp]'); if (b) openSpin(b.dataset.sp === '1'); }; }
+    const n = avail(false), s = avail(true), ls = lsBal();
+    const html = (ls ? `<a class="tank-hud ls-hud" href="${SHOP}?ret=${encodeURIComponent(location.origin + location.pathname + '#cnr')}#mine" title="我的靈石（在冒險版「我的角色」可以看、可以兌換）">${ICON(undefined, 14)}${lsTxt(ls)}</a>` : '')
+      + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="拉霸">🎰×${n}</button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="超高級拉霸">🌟×${s}</button>` : '');
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
+  if (GAMEON) {
+    const st2 = document.createElement('style');
+    st2.textContent = `#gStreak { position:fixed; top:calc(env(safe-area-inset-top) + 58px); right:10px; z-index:55; padding:5px 12px; border-radius:999px; background:#fff3e0; border:2px solid #ffb74d; color:#c25e00; font-weight:800; font-size:16px; box-shadow:0 2px 8px rgba(0,0,0,.12); pointer-events:none; }
+    #gStreak small { font-weight:600; color:#a0764a; }
+    #gStreak.drop { background:#e3f6ff; border-color:#4dabf7; color:#1864ab; animation:gStreakPop .6s ease; }
+    @keyframes gStreakPop { 0% { transform:scale(.6); } 60% { transform:scale(1.25); } 100% { transform:scale(1); } }
+    #spinHud { display:inline-flex; gap:4px; align-items:center; }
+    .sp-hud { font:inherit; font-weight:800; cursor:pointer; background:#fde68a; border:2px solid #f1c04a; border-radius:10px; padding:2px 6px; }
+    .sp-hud.sup { background:linear-gradient(#fff3b0,#f7c948); border-color:#b8860b; }
+    .ls-hud { font-weight:800; font-size:13px; color:#475569; text-decoration:none; white-space:nowrap; }
+    .g-result { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+    .g-spin-note { margin:0; font-weight:800; color:#b45309; text-align:center; } .g-spin-note.sup { color:#8a5a00; }
+    .g-spinbtn { background:linear-gradient(#ffd54a,#f59e0b); color:#5a3300; border:3px solid #b86e00; font-weight:800; box-shadow:0 4px 0 #b86e00; width:100%; font-size:18px; }
+    .g-spinbtn span { font-size:14px; margin-left:8px; opacity:.85; } .g-spinbtn:disabled { filter:grayscale(.7); opacity:.6; box-shadow:none; }
+    .g-spinbtn.sup { background:linear-gradient(#fff3b0,#f7c948 45%,#d4a017); border-color:#8a5a00; box-shadow:0 4px 0 #8a5a00,0 0 14px #ffd43b; }
+    #cxSpin { position:fixed; inset:0; z-index:9000; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:12px; }
+    #cxSpin[hidden] { display:none; }
+    .cx-sp-card { background:#fff; border-radius:18px; padding:16px; width:min(440px,100%); display:flex; flex-direction:column; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+    .cx-sp-card.sup { background:linear-gradient(#fffbea,#fff); border:3px solid #ffd43b; }
+    .cx-sp-h { display:flex; justify-content:space-between; align-items:center; font-size:20px; }
+    .cx-sp-sw { display:flex; gap:6px; } .cx-sp-sw button { flex:1; padding:6px; border-radius:10px; border:2px solid #e2e8f0; background:#f8fafc; font:inherit; font-weight:700; } .cx-sp-sw button.on { border-color:#f59e0b; background:#fff7d6; }
+    .cx-sp-btns { display:flex; flex-direction:column; gap:8px; }
+    .g-slotm { display:flex; justify-content:center; gap:8px; padding:12px; border-radius:18px; background:linear-gradient(#ef4444,#b91c1c); border:4px solid #7f1d1d; box-shadow:inset 0 0 0 4px #fbbf24; }
+    .sup .g-slotm { background:linear-gradient(135deg,#3b0764,#7c3aed 50%,#3b0764); border-color:#ffd43b; box-shadow:inset 0 0 0 4px #ffd43b,0 0 24px rgba(255,212,59,.6); }
+    .g-reel { width:84px; height:84px; border-radius:12px; background:#fff; border:3px solid #1f2937; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .g-reel svg { max-width:70px; max-height:70px; } .g-reel.spin > * { filter:blur(1px); transform:translateY(4px); }
+    .g-sl-emo { font-size:44px; line-height:1; }
+    .g-slot-res:empty { display:none; }
+    .g-slot-prize { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; background:#fff7d6; border:3px solid #f1c04a; font-size:16px; font-weight:700; }
+    .g-slot-prize.dup { background:#f1f5f9; border-color:#cbd5e1; }
+    .g-slot-pic { flex:none; width:70px; height:70px; display:flex; align-items:center; justify-content:center; } .g-slot-pic svg { max-width:70px; max-height:70px; }`;
+    document.head.appendChild(st2);
+  }
   hud();
   window.addEventListener('storage', e => { if (e.key === KEY || e.key === RPG) hud(); });
-  window.Game = { earn, coins: balance, hud };
+  window.Game = GAMEON ? { earn, coins: balance, hud, streak, groupDone, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal }
+    : { earn, coins: balance, hud };
 })();
