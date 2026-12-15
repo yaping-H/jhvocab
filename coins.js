@@ -87,6 +87,10 @@
       const AC = ['', '#63e6be', '#ffd43b', '#b197fc', '#f783ac', '#ff8787', '#ffa94d', '#ffe066', '#ffffff'][ri] || '';
       cb.style.boxShadow = AC ? `0 0 0 2px ${AC}, 0 0 8px ${AC}` : '';
     }
+    // 🐠：缸底有還沒撿的寶物，就在魚上面標數字（2026-12-15 使用者）
+    const fb2 = document.getElementById('hdTank');
+    if (fb2) { const n = ((parse(localStorage.getItem('jhvocab-game:tank')) || {}).floor || []).length; const h = n ? `🐠<b class="tk-b">${n}</b>` : '🐠';
+      if (fb2.innerHTML !== h) fb2.innerHTML = h; fb2.title = n ? `我的靈魚池：缸底有 ${n} 個寶物可以撿` : '我的靈魚池（冒險版）'; }
     try { spinHud(); } catch (e) { /* */ }
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
@@ -331,6 +335,8 @@
     #spinHud { display:inline-flex; gap:4px; align-items:center; }
     #hdGrowth .gw-bd-ring { display:none; }   /* 進度只寫「45%」，不要圈圈（2026-12-15 使用者） */
     #topbar .tank-hud.ls-hud { background:none !important; border:none !important; gap:7px !important; padding:0 4px 0 0 !important; }
+    #hdTank { position:relative; } .tk-b { position:absolute; right:-5px; top:-5px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#e03131; color:#fff; font:800 11px/16px sans-serif; text-align:center; box-sizing:border-box; box-shadow:0 0 0 2px #fff; animation:tkB 1.4s ease-in-out infinite; }
+    @keyframes tkB { 50% { transform:scale(1.15); } }
     .ls-g { position:relative; display:inline-flex; } .ls-g svg { vertical-align:0 !important; }
     .ls-g b { position:absolute; right:-6px; bottom:-3px; min-width:13px; height:13px; padding:0 3px; border-radius:7px; background:#334155; color:#fff; font-size:10px; line-height:13px; text-align:center; font-weight:800; box-sizing:border-box; }
     #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud { width:auto !important; min-width:28px; padding:0 8px; gap:2px; align-items:center; }
@@ -341,7 +347,7 @@
       #coinHud{font-size:14px !important; padding:5px 7px !important; border-width:1.5px !important}
       #topbar .tank-hud.ls-hud, #topbar .tank-hud.sp-hud{font-size:13px; padding:0 6px; height:32px; min-width:32px} #topbar .tank-hud.sp-hud{padding:0 !important; width:32px !important; font-size:17px}
       #topbar .tank-hud{width:32px; height:32px; font-size:17px}
-      #topbar .char-hud svg{width:26px; height:26px}
+      #topbar .char-hud{width:40px !important; height:36px !important} #topbar .char-hud svg{width:32px; height:32px}   /* 我的角色：手指比較好按（2026-12-15 使用者） */
       #topbar #homeBtn{font-size:0; padding:0 2px; min-height:34px} #topbar #homeBtn::before{content:"← 單字術"; font-size:16px; font-weight:800}
       #topbar #hdRealm{font-size:13px !important; padding:5px 8px !important} #topbar #hdRealm .rl-bd-u{font-size:12px; opacity:.8}
       #topbar #hdGrowth{margin-left:auto; flex-shrink:0; font-size:13px !important; padding:5px 8px !important; gap:3px} #hdGrowth .gw-bd-l{display:none}
