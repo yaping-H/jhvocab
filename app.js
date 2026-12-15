@@ -1420,7 +1420,16 @@ async function boot() {
       bar.onclick = () => { Store.save(true); location.reload(); };
       document.body.appendChild(bar);
     });
+    // 手機切回來時檢查有沒有新版；新版已經裝好、而且離開了一段時間，就自動換新版，不用自己重新整理（2026-12-15）
+    let hidAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') { hidAt = Date.now(); return; }
+      // 離開超過 10 分鐘才自動換（短暫切出去回來，不會打斷正在練的）
+      if (window.__swReload && hidAt && Date.now() - hidAt > 10 * 60 * 1000 && !(session && !session.finished)) { Store.save(true); return location.reload(); }
+      navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { /* */ });
+    });
   }
-  setTimeout(() => Offline.prepare(), 1500);
+  // 單字術不先下載全部國中語音包（16 MB，會跟影片搶網路），用到哪個字才下載那一包（2026-12-15）
+  if (!(window.SITE && SITE.own)) setTimeout(() => Offline.prepare(), 1500);
 }
 boot();
