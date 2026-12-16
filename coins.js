@@ -211,17 +211,19 @@
       const found = g.chf != null ? !!g.chf : Math.floor((g.kp || 0) / 4) > 0;
       o.cg = (o.cg || 0) + 1;
       if (!found && (g.chq || 0) + pend0 < 3 && (g.chq || 0) + pend0 + 1 >= 3) { r.chest = 1; setTimeout(chestFound, 1500); }
+      else if (!found && (g.chq || 0) + pend0 + 1 === 2) setTimeout(() => chestFound(true), 1500);   // 練完第 2 組：咦？前方疑似有寶箱
     }
     localStorage.setItem('spin-local', JSON.stringify(st)); put(x); hud();
     return r;
   }
-  function chestFound() {
+  function chestFound(tease) {
     const el = document.createElement('div');
     el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
     el.innerHTML = `<div style="background:#fff;color:#1d2433;border-radius:18px;padding:18px 18px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)">
-      <div><svg viewBox="0 0 120 110" width="130" height="120" aria-hidden="true">    <ellipse cx="60" cy="104" rx="46" ry="5" fill="rgba(0,0,0,.15)"/>    <g><rect x="14" y="50" width="92" height="52" rx="6" fill="#a0522d" stroke="#5c2e10" stroke-width="3"/>      <rect x="14" y="62" width="92" height="8" fill="#e0a526" stroke="#8a5a00" stroke-width="2"/>      <rect x="50" y="58" width="20" height="22" rx="3" fill="#ffd43b" stroke="#8a5a00" stroke-width="2.5"/><circle cx="60" cy="69" r="3" fill="#5c2e10"/></g>    <g><path d="M14 52 Q14 20 60 20 Q106 20 106 52 Z" fill="#b5652f" stroke="#5c2e10" stroke-width="3"/>      <path d="M48 21 L48 52 M72 21 L72 52" stroke="#e0a526" stroke-width="6"/></g>  </svg></div><h2 style="margin:6px 0;font-size:24px">🎁 發現寶箱！</h2>
-      <p style="margin:6px 0 14px;line-height:1.6">練完 3 組單字，你找到一個寶箱！<br>完成「今日任務」拿鑰匙拼圖，湊滿 4 片就能打開。<br><small style="color:#6b7280">寶箱放在 💰「我的角色」裡</small></p>
-      <button class="btn primary" type="button" style="font-size:18px;padding:10px 28px">好！</button></div>`;
+      <div><svg viewBox="0 0 120 110" width="130" height="120" aria-hidden="true">    <ellipse cx="60" cy="104" rx="46" ry="5" fill="rgba(0,0,0,.15)"/>    <g><rect x="14" y="50" width="92" height="52" rx="6" fill="#a0522d" stroke="#5c2e10" stroke-width="3"/>      <rect x="14" y="62" width="92" height="8" fill="#e0a526" stroke="#8a5a00" stroke-width="2"/>      <rect x="50" y="58" width="20" height="22" rx="3" fill="#ffd43b" stroke="#8a5a00" stroke-width="2.5"/><circle cx="60" cy="69" r="3" fill="#5c2e10"/></g>    <g><path d="M14 52 Q14 20 60 20 Q106 20 106 52 Z" fill="#b5652f" stroke="#5c2e10" stroke-width="3"/>      <path d="M48 21 L48 52 M72 21 L72 52" stroke="#e0a526" stroke-width="6"/></g>  </svg></div>${tease ? '<h2 style="margin:6px 0;font-size:24px">咦？</h2><p style="margin:6px 0 14px;line-height:1.6">前方疑似有寶箱……<br>再繼續往前可能可以找到！</p>'
+        : '<h2 style="margin:6px 0;font-size:24px">🎁 發現寶箱！</h2><p style="margin:6px 0 14px;line-height:1.6">練完 3 組單字，你找到一個寶箱！<br>完成「今日任務」拿鑰匙拼圖，湊滿 4 片就能打開。<br><small style="color:#6b7280">寶箱放在 💰「我的角色」裡</small></p>'}
+      <button class="btn primary" type="button" style="font-size:18px;padding:10px 28px">${tease ? '繼續前進！' : '好！'}</button></div>`;
+    if (tease) { const sv = el.querySelector('svg'); if (sv) sv.style.filter = 'brightness(0) drop-shadow(0 0 10px #ffd43b) drop-shadow(0 0 22px #ffb703)'; }
     document.body.appendChild(el);
     try { win(); } catch (e) { /* */ }
     el.querySelector('button').onclick = () => el.remove();
