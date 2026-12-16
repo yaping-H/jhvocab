@@ -129,9 +129,9 @@
     document.body.appendChild(f); setTimeout(() => f.remove(), 1100);
   }
 
-  /* ---- 冒險版的拉霸、連對靈石，在單字術也有（2026-12-15 使用者） ----
+  /* ---- 冒險版的天機寶鼎、連對靈石，在單字術也有（2026-12-15 使用者） ----
      單字術沒有冒險版的程式，不能直接改冒險版的存檔（會蓋掉）。所以記在同一份 coinx 的 s[這台裝置]：
-       n／u：送的／用掉的拉霸次數，ss／su：超高級拉霸，ls：連對掉的下品靈石，pz：在這裡拉到的獎品（照順序）
+       n／u：送的／用掉的天機寶鼎次數，ss／su：超高級天機寶鼎，ls：連對掉的下品靈石，pz：在這裡拉到的獎品（照順序）
      這些數字只會變多（同步時取大的），冒險版打開時（game.js credit）把差的算進冒險版的存檔。
      這裡顯示的次數＝冒險版的次數＋這邊還沒算進去的。只有接冒險版的網站（SITE.shop）才開。 */
   const GAMEON = !!SHOP;
@@ -188,12 +188,12 @@
     el.className = ''; el.hidden = combo < 2;
     el.innerHTML = `🔥 連對 <b>${combo}</b><small> / 10</small>`;
   }
-  // 拉霸怎麼拿（和冒險版 game.js groupDone 一樣）：新組答的題目累計滿 20 題送 1 次（送了就歸零）；連續練完 3 組新的送超高級拉霸
+  // 天機寶鼎怎麼拿（和冒險版 game.js groupDone 一樣）：新組答的題目累計滿 20 題送 1 次（送了就歸零）；連續練完 3 組新的送超高級天機寶鼎
   function groupDone(q, wasNew) {
     const r = { spin: 0, sup: 0, reason: '' };
     if (!GAMEON) return r;
     if (!wasNew) {
-      r.reason = '這組之前練過了，再練一次不算拉霸的題數（答對新的題目一樣有金幣）。';
+      r.reason = '這組之前練過了，再練一次不算天機寶鼎的題數（答對新的題目一樣有金幣）。';
       return r;
     }
     const st = parse(localStorage.getItem('spin-local')) || { q: 0, n: 0, t: 0 };
@@ -202,7 +202,7 @@
     if ((q || 0) >= 10) { o.tk = (o.tk || 0) + 1; r.ticket = 1; }
     st.q += q || 0;
     if (st.q >= 20) { o.n = (o.n || 0) + 1; st.q = 0; r.spin = 1; }
-    else r.reason = `拉霸題數：${st.q} / 20，練下一組新單字會接著算。`;
+    else r.reason = `天機寶鼎題數：${st.q} / 20，練下一組新單字會接著算。`;
     const now = Date.now();
     st.n = now - (st.t || 0) <= 30 * 60 * 1000 ? (st.n || 0) + 1 : 1; st.t = now;
     if (st.n >= 3) { o.ss = (o.ss || 0) + 1; st.n = 0; r.sup = 1; }
@@ -230,8 +230,8 @@
     try { win(); } catch (e) { /* */ }
     el.querySelector('button').onclick = () => el.remove();
   }
-  const spinBtns = () => (avail(false) > 0 ? `<button class="btn g-spinbtn" id="gSpin">🎰 拉霸！<span>還有 ${avail(false)} 次</span></button>` : '')
-    + (avail(true) > 0 ? `<button class="btn g-spinbtn sup" id="gSpinS">🌟 超高級拉霸！<span>還有 ${avail(true)} 次</span></button>` : '');
+  const spinBtns = () => (avail(false) > 0 ? `<button class="btn g-spinbtn" id="gSpin">🎰 天機寶鼎！<span>還有 ${avail(false)} 次</span></button>` : '')
+    + (avail(true) > 0 ? `<button class="btn g-spinbtn sup" id="gSpinS">🌟 超高級天機寶鼎！<span>還有 ${avail(true)} 次</span></button>` : '');
   // 結算畫面和冒險版一致（2026-12-15 使用者）：第一次就答對、金幣夠換哪個裝備、去商店／靈魚池
   const goGame = h => SHOP + '?ret=' + encodeURIComponent(location.origin + location.pathname + '#cnr') + h;
   if (GAMEON && !window.GAME_ITEMS) { const sc = document.createElement('script'); sc.src = 'game_items.js?v=' + ((window.SITE && window.SITE.pv) || '1'); document.head.appendChild(sc); }
@@ -281,8 +281,8 @@
       ${res.q ? `<div class="g-result-row">🎯 第一次就答對：${res.ok} / ${res.q} 題（${Math.round((res.ok || 0) / res.q * 100)}%）</div>` : ''}
       ${up ? `<p class="g-canbuy">🛒 金幣夠了，可以換「${up.n}」！</p>` : ''}
       ${res.ticket ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以到冒險版靈魚池參加活動一次）！</p>' : ''}
-      ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次拉霸！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
-      ${res.sup ? '<p class="g-spin-note sup">🌟 連續練完 3 組，送你 1 次超高級拉霸！</p>' : res.stk ? `<p class="muted small" style="margin:0">連續練完 ${res.stk} / 3 組新單字，再 ${3 - res.stk} 組送超高級拉霸（30 分鐘內接著練）。</p>` : ''}
+      ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次天機寶鼎！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
+      ${res.sup ? '<p class="g-spin-note sup">🌟 連續練完 3 組，送你 1 次超高級天機寶鼎！</p>' : res.stk ? `<p class="muted small" style="margin:0">連續練完 ${res.stk} / 3 組新單字，再 ${3 - res.stk} 組送超高級天機寶鼎（30 分鐘內接著練）。</p>` : ''}
       ${spinBtns()}
       ${choiceHtml()}
     </div>`;
@@ -293,7 +293,7 @@
     if (b) b.onclick = () => openSpin(true);
   }
 
-  // 拉霸畫面（蓋在上面的視窗）；獎品清單 prizes.js 第一次拉的時候才載入（不拖慢開網站）
+  // 天機寶鼎畫面（蓋在上面的視窗）；獎品清單 prizes.js 第一次拉的時候才載入（不拖慢開網站）
   function loadPrizes() {
     if (window.PRIZES) return Promise.resolve(window.PRIZES);
     return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'prizes.js?v=' + ((window.SITE && window.SITE.pv) || '1'); s.onload = () => ok(window.PRIZES); s.onerror = bad; document.head.appendChild(s); });
@@ -315,15 +315,15 @@
   let spinning = false;
   async function openSpin(sup) {
     let P;
-    try { P = await loadPrizes(); } catch (e) { alert('拉霸載入失敗，請檢查網路再試一次'); return; }
+    try { P = await loadPrizes(); } catch (e) { alert('天機寶鼎載入失敗，請檢查網路再試一次'); return; }
     if (!avail(sup) && avail(!sup)) sup = !sup;
     let box = document.getElementById('cxSpin');
     if (!box) { box = document.createElement('div'); box.id = 'cxSpin'; document.body.appendChild(box); }
     const all = [...P.gear, ...P.tank, ...ODDS[sup ? 's' : 'n'].map(([, k]) => special(k))];
     const rnd = () => all[Math.floor(Math.random() * all.length)];
     box.innerHTML = `<div class="cx-sp-card g-slot-page ${sup ? 'sup' : ''}">
-      <div class="cx-sp-h"><b>${sup ? '🌟 超高級拉霸' : '🎰 拉霸'}</b><span>還有 <b id="cxLeft">${avail(sup)}</b> 次</span></div>
-      ${avail(false) > 0 && avail(true) > 0 ? `<div class="cx-sp-sw"><button class="${sup ? '' : 'on'}" data-s="0">🎰 拉霸 ×${avail(false)}</button><button class="${sup ? 'on' : ''}" data-s="1">🌟 超高級 ×${avail(true)}</button></div>` : ''}
+      <div class="cx-sp-h"><b>${sup ? '🌟 超高級天機寶鼎' : '🎰 天機寶鼎'}</b><span>還有 <b id="cxLeft">${avail(sup)}</b> 次</span></div>
+      ${avail(false) > 0 && avail(true) > 0 ? `<div class="cx-sp-sw"><button class="${sup ? '' : 'on'}" data-s="0">🎰 天機寶鼎 ×${avail(false)}</button><button class="${sup ? 'on' : ''}" data-s="1">🌟 超高級 ×${avail(true)}</button></div>` : ''}
       <p class="muted small" style="margin:0">${sup ? '30% 2,000 金幣、30% 下品靈石、10% 中品、1% 上品，其他是商店的東西。' : '30% 1,000 金幣、30% 下品靈石，其他是裝備和靈魚池的東西（越貴越難抽到）。'}一定會中獎，獎品放進冒險版（同一個帳號）。</p>
       <div class="g-slotm"><div class="g-reel"></div><div class="g-reel"></div><div class="g-reel"></div></div>
       <div id="cxRes" class="g-slot-res"></div>
@@ -366,11 +366,11 @@
         spinning = false;
         go.disabled = !avail(sup);
         go.textContent = avail(sup) > 0 ? '🎰 再拉一次！' : '沒有次數了';
-        if (!avail(sup) && avail(!sup)) { go.disabled = false; go.textContent = sup ? '🎰 去拉一般拉霸' : '🌟 去拉超高級拉霸'; go.onclick = () => openSpin(!sup); }
+        if (!avail(sup) && avail(!sup)) { go.disabled = false; go.textContent = sup ? '🎰 去拉一般天機寶鼎' : '🌟 去拉超高級天機寶鼎'; go.onclick = () => openSpin(!sup); }
       }
     };
   }
-  // 上面一排：有拉霸次數就出現按鈕；靈石數量
+  // 上面一排：有天機寶鼎次數就出現按鈕；靈石數量
   // 靈石：不寫字，每一級畫一顆不同顏色的靈石，數字標在上面（下品 白、中品 綠、上品 藍、極品 紫；2026-12-15 使用者）
   const LCOL = { 下品: ['#eef2f6', '#9aa5b1'], 中品: ['#7bd88f', '#2f9e44'], 上品: ['#74c0fc', '#1c64d9'], 極品: ['#d0a6ff', '#7b2cbf'] };
   const lsGems = u => { const o = []; let r = u; for (const [k, v] of [['極品', 1000], ['上品', 100], ['中品', 10], ['下品', 1]]) { const c = Math.floor(r / v); if (c) { o.push(`<span class="ls-g" title="${c} 顆${k}靈石">${ICON(LCOL[k], 17)}<b>${c}</b></span>`); r -= c * v; } } return o.join(''); };
@@ -381,7 +381,7 @@
     if (!el) { el = document.createElement('span'); el.id = 'spinHud'; cb.after(el); el.onclick = e => { const b = e.target.closest('[data-sp]'); if (b) openSpin(b.dataset.sp === '1'); }; }
     const n = avail(false), s = avail(true), ls = lsBal();
     const html = (ls ? `<a class="tank-hud ls-hud" href="${SHOP}?ret=${encodeURIComponent(location.origin + location.pathname + '#cnr')}#mine" title="我的靈石（在冒險版「我的角色」可以看、可以兌換）">${lsGems(ls)}</a>` : '')
-      + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="拉霸 ${n} 次"><span class="ls-g">🎰<b>${n}</b></span></button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="超高級拉霸 ${s} 次"><span class="ls-g">🌟<b>${s}</b></span></button>` : '');
+      + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="天機寶鼎 ${n} 次"><span class="ls-g">🎰<b>${n}</b></span></button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="超高級天機寶鼎 ${s} 次"><span class="ls-g">🌟<b>${s}</b></span></button>` : '');
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
   if (GAMEON) {
