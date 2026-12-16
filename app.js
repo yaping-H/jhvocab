@@ -1374,7 +1374,7 @@ function showStart() {
       <p class="muted small">請打開聲音（iPhone 側邊的靜音開關也要關掉）</p>
     </div>
     <div id="kidsBox"></div>
-    <p class="center">${SITE.back ? `<a class="btn" href="${SITE.back.url}">${SITE.back.label}</a>` : ''}</p>`, { home: false });
+    <p class="center">${SITE.back && (!SITE.back.founder || (() => { try { return !!JSON.parse(localStorage.getItem('jhvocab-game:rpg') || '{}').founder; } catch (e) { return false; } })()) ? `<a class="btn" href="${SITE.back.url}">${SITE.back.label}</a>` : ''}</p>`, { home: false });
     if (Sync.mountKids) Sync.mountKids($('#kidsBox'));
     if ($('#swUser')) $('#swUser').onclick = () => { if (confirm('要登出換另一個人登入嗎？（你的紀錄已經存在雲端，下次用你的代號登入就會回來）')) { location.hash = 'switch'; location.reload(); } };
     if (CnnRead.bindHomeCard) CnnRead.bindHomeCard($('#goTest'));
