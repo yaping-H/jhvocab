@@ -103,6 +103,25 @@
   // 一開始練習（閃卡、測驗、背單字）提示就收掉，不會蓋到練習（2026-12-15 使用者）
   let evtGone = false;
   addEventListener('pageshow', e => { if (e.persisted) hud(); });   // 從冒險版按返回、瀏覽器直接還原原畫面時，上方金幣更新
+  // 練習中魚餓了（2026-12-17 使用者）：練完一組時，在「發現寶箱」同一個位置跳一張卡片提醒；這次打開網站只跳一次。
+  // 寶箱卡片也要跳的話，等寶箱卡片關掉再跳，不會疊在一起
+  function fishNudge() {
+    let hg = 0; try { hg = (((JSON.parse(localStorage.getItem('jhvocab-game:tank') || 'null') || {}).fish) || []).filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length; } catch (e) { /* */ }
+    if (!hg) return;
+    try { if (sessionStorage.getItem('fishNudge')) return; sessionStorage.setItem('fishNudge', '1'); } catch (e) { return; }
+    const go = () => {
+      if (document.querySelector('.chest-dlg')) return setTimeout(go, 600);
+      const el = document.createElement('div'); el.className = 'chest-dlg';
+      el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+      el.innerHTML = `<div style="background:#fff;color:#1d2433;border-radius:18px;padding:18px 18px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+        <div style="font-size:84px;line-height:1.1">🐠</div><h2 style="margin:6px 0;font-size:24px">🍤 小魚餓了！</h2>
+        <p style="margin:6px 0 14px;line-height:1.6">${hg > 1 ? `你有 ${hg} 條小魚` : '你的小魚'}快餓扁了，<br>練完單字，記得去魚缸餵牠喔！</p>
+        <button class="btn primary" type="button" style="font-size:18px;padding:10px 28px">好！</button></div>`;
+      document.body.appendChild(el);
+      el.querySelector('button').onclick = () => el.remove();
+    };
+    setTimeout(go, 1700);
+  }
   function evtHint(fb, on, can, hung) {   // hung：幾條魚餓了（半飽以下）→ 小閃一下＋提示「魚餓了」
     fb.classList.toggle('evt', !!on); fb.classList.toggle('hung', !on && !!hung);
     // 進過魚缸一次，同一個活動就不再跳「魚缸有活動囉」的字（按鈕照樣閃）（2026-12-16 使用者）
@@ -190,6 +209,7 @@
   }
   // 天機寶鼎怎麼拿（和冒險版 game.js groupDone 一樣）：新組答的題目累計滿 20 題送 1 次（送了就歸零）；連續練完 3 組新的送超高級天機寶鼎
   function groupDone(q, wasNew) {
+    fishNudge();
     const r = { spin: 0, sup: 0, reason: '' };
     if (!GAMEON) return r;
     if (!wasNew) {
@@ -219,7 +239,7 @@
     return r;
   }
   function chestFound(tease) {
-    const el = document.createElement('div');
+    const el = document.createElement('div'); el.className = 'chest-dlg';
     el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
     el.innerHTML = `<div style="background:#fff;color:#1d2433;border-radius:18px;padding:18px 18px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)">
       <div><svg viewBox="0 0 120 110" width="130" height="120" aria-hidden="true">    <ellipse cx="60" cy="104" rx="46" ry="5" fill="rgba(0,0,0,.15)"/>    <g><rect x="14" y="50" width="92" height="52" rx="6" fill="#a0522d" stroke="#5c2e10" stroke-width="3"/>      <rect x="14" y="62" width="92" height="8" fill="#e0a526" stroke="#8a5a00" stroke-width="2"/>      <rect x="50" y="58" width="20" height="22" rx="3" fill="#ffd43b" stroke="#8a5a00" stroke-width="2.5"/><circle cx="60" cy="69" r="3" fill="#5c2e10"/></g>    <g><path d="M14 52 Q14 20 60 20 Q106 20 106 52 Z" fill="#b5652f" stroke="#5c2e10" stroke-width="3"/>      <path d="M48 21 L48 52 M72 21 L72 52" stroke="#e0a526" stroke-width="6"/></g>  </svg></div>${tease ? '<h2 style="margin:6px 0;font-size:24px">咦？</h2><p style="margin:6px 0 14px;line-height:1.6">前方疑似有寶箱……<br>再繼續往前可能可以找到！</p>'
