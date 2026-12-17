@@ -280,7 +280,7 @@
       <div class="g-result-row">💰 這一組賺到 <b>${fmt(res.coins || 0)}</b> 金幣，目前共 <b>${fmt(balance())}</b></div>
       ${res.q ? `<div class="g-result-row">🎯 第一次就答對：${res.ok} / ${res.q} 題（${Math.round((res.ok || 0) / res.q * 100)}%）</div>` : ''}
       ${up ? `<p class="g-canbuy">🛒 金幣夠了，可以換「${up.n}」！</p>` : ''}
-      ${res.ticket ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以到冒險版靈魚池參加活動一次）！</p>' : ''}
+      ${res.ticket ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以參加靈魚池活動或拉天機寶鼎一次）！</p>' : ''}
       ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次天機寶鼎！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
       ${res.sup ? '<p class="g-spin-note sup">🌟 連續練完 3 組，送你 1 次超高級天機寶鼎！</p>' : res.stk ? `<p class="muted small" style="margin:0">連續練完 ${res.stk} / 3 組新單字，再 ${3 - res.stk} 組送超高級天機寶鼎（30 分鐘內接著練）。</p>` : ''}
       ${spinBtns()}
@@ -306,11 +306,24 @@
   function pick(P, sup) {
     const r = Math.random();
     for (const [p, k] of ODDS[sup ? 's' : 'n']) if (r < p) return special(k);
-    const pool = Math.random() < 0.5 ? P.gear : P.tank;
+    const pool = (Math.random() < 0.5 ? P.gear : P.tank).filter(x => x.p > 0);   // 送的東西（價錢 0）不放進獎池（2026-12-17）
     const tot = pool.reduce((a, x) => a + 1 / x.p, 0);
     let q = Math.random() * tot;
     for (const x of pool) { q -= 1 / x.p; if (q <= 0) return x; }
     return pool[0];
+  }
+  // 中獎機率（2026-12-17 使用者：畫面上寫出來；和冒險版 game.js oddsHtml 一樣）
+  function oddsHtml(P, sup) {
+    const od = ODDS[sup ? 's' : 'n'], rows = []; let prev = 0;
+    for (const [p, k] of od) { rows.push([special(k).n, p - prev]); prev = p; }
+    const rest = 1 - prev, pc = x => (x * 100 >= 1 ? (Math.round(x * 1000) / 10) : (Math.round(x * 10000) / 100)) + '%';
+    const item = pool => { pool = pool.filter(x => x.p > 0); const tot = pool.reduce((a, x) => a + 1 / x.p, 0); return pool.slice().sort((a, b) => a.p - b.p).map(x => `<li><span>${x.n}</span><b>${pc(rest / 2 * (1 / x.p) / tot)}</b></li>`).join(''); };
+    return `<details class="g-odds"><summary>📊 中獎機率</summary>
+      <ul>${rows.map(([n, x]) => `<li><span>${n}</span><b>${pc(x)}</b></li>`).join('')}
+        <li><span>裝備（任一件）</span><b>${pc(rest / 2)}</b></li><li><span>靈魚池的東西（任一樣）</span><b>${pc(rest / 2)}</b></li></ul>
+      <p class="muted small" style="margin:4px 0">每一樣的機率（越貴越難抽到）：</p>
+      <p class="small" style="margin:4px 0 2px"><b>裝備</b></p><ul>${item(P.gear)}</ul>
+      <p class="small" style="margin:4px 0 2px"><b>靈魚池</b></p><ul>${item(P.tank)}</ul></details>`;
   }
   let spinning = false;
   async function openSpin(sup) {
@@ -327,7 +340,8 @@
       <p class="muted small" style="margin:0">${sup ? '30% 2,000 金幣、30% 下品靈石、10% 中品、1% 上品，其他是商店的東西。' : '30% 1,000 金幣、30% 下品靈石，其他是裝備和靈魚池的東西（越貴越難抽到）。'}一定會中獎，獎品放進冒險版（同一個帳號）。</p>
       <div class="g-slotm"><div class="g-reel"></div><div class="g-reel"></div><div class="g-reel"></div></div>
       <div id="cxRes" class="g-slot-res"></div>
-      <div class="cx-sp-btns"><button class="btn g-spinbtn ${sup ? 'sup' : ''}" id="cxGo">${avail(sup) > 0 ? '🎰 拉下去！' : '沒有次數了'}</button><button class="btn ghost" id="cxClose">關閉</button></div>
+      <div class="cx-sp-btns"><button class="btn g-spinbtn ${sup ? 'sup' : ''}" id="cxGo">${avail(sup) > 0 ? '🎰 拉下去！' : '沒有次數了'}</button>${sup ? '' : `<a class="btn gbtn" id="cxPay" href="${goGame('#spin')}">🎟️ 用活動券或 3 顆下品靈石拉</a>`}<button class="btn ghost" id="cxClose">關閉</button></div>
+      ${oddsHtml(P, sup)}
     </div>`;
     box.hidden = false;
     const reels = [...box.querySelectorAll('.g-reel')];
@@ -438,6 +452,11 @@
     .cx-sp-h { display:flex; justify-content:space-between; align-items:center; font-size:20px; }
     .cx-sp-sw { display:flex; gap:6px; } .cx-sp-sw button { flex:1; padding:6px; border-radius:10px; border:2px solid #e2e8f0; background:#f8fafc; font:inherit; font-weight:700; } .cx-sp-sw button.on { border-color:#f59e0b; background:#fff7d6; }
     .cx-sp-btns { display:flex; flex-direction:column; gap:8px; }
+    .cx-sp-btns a.btn { text-align:center; text-decoration:none; }
+    .cx-sp-card .g-odds { background:rgba(255,255,255,.7); border:1px solid #dde2ee; border-radius:12px; padding:8px 12px; text-align:left; }
+    .cx-sp-card .g-odds summary { cursor:pointer; font-weight:700; }
+    .cx-sp-card .g-odds ul { list-style:none; margin:4px 0; padding:0; }
+    .cx-sp-card .g-odds li { display:flex; justify-content:space-between; gap:8px; padding:2px 0; border-bottom:1px dashed #e3e7ef; font-size:15px; }
     .g-slotm { display:flex; justify-content:center; gap:8px; padding:12px; border-radius:18px; background:linear-gradient(#ef4444,#b91c1c); border:4px solid #7f1d1d; box-shadow:inset 0 0 0 4px #fbbf24; }
     .sup .g-slotm { background:linear-gradient(135deg,#3b0764,#7c3aed 50%,#3b0764); border-color:#ffd43b; box-shadow:inset 0 0 0 4px #ffd43b,0 0 24px rgba(255,212,59,.6); }
     .g-reel { width:84px; height:84px; border-radius:12px; background:#fff; border:3px solid #1f2937; display:flex; align-items:center; justify-content:center; overflow:hidden; }
