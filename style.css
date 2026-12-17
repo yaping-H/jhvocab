@@ -483,3 +483,5 @@ table.words .zh-cell { word-break: break-word; }
 .start-own .so-h { display: flex; align-items: center; gap: 14px; text-align: left; }
 .start-own .start-icon { width: 64px; height: 64px; font-size: 32px; margin: 0; flex: none; border-radius: 18px; }
 .start-own #startBtn { width: 100%; font-size: 22px; padding: 14px; }
+.start-own h2 { font-size: 26px; } .start-own .so-h p.muted { font-size: 17px; color: #4a5266; letter-spacing: -.3px; }
+.start-own .small { font-size: 16px; }
