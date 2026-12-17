@@ -1366,10 +1366,12 @@ function showStart() {
   // 自製影片網站（單字術-影音互動）：開始畫面只有「看影片學單字」（index.html 設 window.SITE）
   if (window.SITE && SITE.own && window.CnnRead) {
     screen(`<button class="action pt-home" id="goTest"><h3>🎯 實力測驗</h3><p>3～5 分鐘測出你的單字量，看看自己是什麼修為境界，也告訴你該從哪一包開始背。</p></button>
-    <div class="card stack start start-own">
-      <div class="so-h"><div class="start-icon">🎬</div><div><h2 style="margin:0">${SITE.name}</h2><p class="muted" style="margin:2px 0 0">${SITE.tagline || ''}</p></div></div>
-      <button class="btn primary big" id="startBtn">▶ 開始學習</button>
-      <p class="muted small center" style="margin:0">🔊 請打開聲音（iPhone 側邊的靜音開關也要關掉）</p>
+    <div class="card center stack start">
+      <div class="start-icon">🎬</div>
+      <h2 style="margin:0">${SITE.name}</h2>
+      <p class="muted">${SITE.tagline || ''}</p>
+      <button class="btn primary big" id="startBtn">▶ 開始</button>
+      <p class="muted small">請打開聲音（iPhone 側邊的靜音開關也要關掉）</p>
     </div>
     <div id="kidsBox"></div>
     <p class="center">${SITE.back && (!SITE.back.founder || (() => { try { return !!JSON.parse(localStorage.getItem('jhvocab-game:rpg') || '{}').founder; } catch (e) { return false; } })()) ? `<a class="btn" href="${SITE.back.url}">${SITE.back.label}</a>` : ''}</p>`, { home: false });
