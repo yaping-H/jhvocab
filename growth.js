@@ -80,7 +80,7 @@
     const last14 = rows.slice(-14);
     const pace = last14.reduce((a, r) => a + r.n, 0) / Math.max(1, last14.length);
     return { today, rows, freeze, mastered, owe, pace, waiting: I.waiting || 0, totalNew: cn, totalTarget: ct,
-             totalRev: rows.reduce((a, r) => a + r.r, 0), known: I.known || 0, cfg: { base: 6000, add: 5000, ...(I.cfg || {}) } };
+             totalRev: rows.reduce((a, r) => a + r.r, 0), known: I.known || 0, cfg: { base: 0, add: 5000, ...(I.cfg || {}) } };
   }
 
   const startOf = (c) => (c.hb != null ? +c.hb : +c.base);   // 做過實力測驗：起點固定是第一次的結果，之後只靠背熟的字往上
