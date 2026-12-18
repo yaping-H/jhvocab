@@ -478,3 +478,6 @@ table.words .zh-cell { word-break: break-word; }
   #topbar .tank-hud { width: 28px; height: 28px; }
 }
 
+
+/* 2026-12-18：上方按鈕太多時換行，不要撐出畫面（不然手機會整頁縮小、遊戲畫面被切掉） */
+#topbar { flex-wrap: wrap; row-gap: 6px; }
