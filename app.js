@@ -1340,12 +1340,14 @@ function finishSession() {
       <button class="btn" id="nHome">回首頁</button>
       ${next ? `<button class="btn primary big${next.id === 'nReview' ? ' attn' : ''}" id="${next.id}">${next.text}</button>` : ''}
     </div>`}
+    ${window.Battle ? Battle.btnHtml() : ''}
     <div class="result-list" style="text-align:left">${results.map(x => `<div><span class="${x.ok ? 'tag-ok' : 'tag-bad'}">${x.ok ? '✓' : '✗'}</span><b>${esc(x.w.w)}</b><span class="muted">${esc(x.w.zh)}</span></div>`).join('')}</div>
     <p class="muted small">今天已新學 ${day.learn} 字、複習 ${day.review} 字。${day.learn + day.review >= 40 ? '今天份量很夠了，休息一下吧！' : ''}</p>
   </div>`, { crumb: '完成' });
   $('#nHome').onclick = () => { session = null; showHome(); };
   if ($('#nReview')) $('#nReview').onclick = startReview;
   if ($('#nLearn')) $('#nLearn').onclick = () => startLearn(ng);
+  if (window.Battle) Battle.bind();   // 打小怪（battle.js，2026-12-18）；拿掉 battle.js 就回到原樣
   if ($('#nMore')) $('#nMore').onclick = () => {
     session.phases.push('spell', 'retry'); session.pi = session.phases.indexOf('spell');
     session.finished = false; session.retryRounds = 0;
