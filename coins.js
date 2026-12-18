@@ -208,8 +208,32 @@
     el.innerHTML = `🔥 連對 <b>${combo}</b><small> / 10</small>`;
   }
   // 天機寶鼎怎麼拿（和冒險版 game.js groupDone 一樣）：新組答的題目累計滿 20 題送 1 次（送了就歸零）；連續練完 3 組新的送超高級天機寶鼎
+  // 單字術訪客：背完第 3 組時輕輕提醒建立帳號（之後最多再提醒 2 次，每次至少隔 7 天；按「以後再說」就關掉）（2026-12-18 使用者）
+  function acctNudge() {
+    if (!(window.SITE && SITE.own && window.Sync && Sync.openLogin) || Sync.on) return;
+    let st; try { st = JSON.parse(localStorage.getItem('jhvocab-acctNudge') || '{}'); } catch (e) { st = {}; }
+    st.n = (st.n || 0) + 1;
+    const due = st.n >= 3 && (st.shown || 0) < 3 && Date.now() - (st.t || 0) > 7 * 864e5;
+    if (due) { st.shown = (st.shown || 0) + 1; st.t = Date.now(); }
+    try { localStorage.setItem('jhvocab-acctNudge', JSON.stringify(st)); } catch (e) { return; }
+    if (!due) return;
+    const go = () => {
+      if (document.querySelector('.chest-dlg')) return setTimeout(go, 600);
+      const el = document.createElement('div'); el.className = 'chest-dlg';
+      el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+      el.innerHTML = `<div style="background:#fff;color:#1d2433;border-radius:18px;padding:18px 18px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+        <div style="font-size:72px;line-height:1.1">☁️</div><h2 style="margin:6px 0;font-size:24px">建立帳號，進度才不會不見</h2>
+        <p style="margin:6px 0 14px;line-height:1.6">你已經背了 ${st.n} 組了！<br>現在的紀錄只存在這台，換手機或清掉瀏覽器就沒了。<br>建一個代號和密碼，手機、平板、電腦都能接著背。</p>
+        <div style="display:flex;gap:8px;justify-content:center"><button class="btn" type="button" data-a="no" style="font-size:17px;padding:10px 16px">以後再說</button>
+        <button class="btn primary" type="button" data-a="yes" style="font-size:17px;padding:10px 16px">建立帳號</button></div></div>`;
+      document.body.appendChild(el);
+      el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.remove(); if (b.dataset.a === 'yes') Sync.openLogin(); };
+    };
+    setTimeout(go, 2000);
+  }
   function groupDone(q, wasNew) {
     fishNudge();
+    acctNudge();
     const r = { spin: 0, sup: 0, reason: '' };
     if (!GAMEON) return r;
     if (!wasNew) {
