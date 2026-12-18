@@ -71,6 +71,7 @@
     let seen = ''; try { seen = localStorage.getItem('jhvocab-game:shopseen') || ''; } catch (e) { /* */ }
     const on = seen !== SHOP_NEW;
     el.classList.toggle('shopnew', on);
+    if (SHOP && el.dataset.ret) el.href = SHOP + el.dataset.ret + (on ? '#shopnew' : '#shop');   // 有新商品：直接開新商品那一頁
     // 點過 💰 或提示：算看過了，不再閃，等下一批新商品（2026-12-18 使用者）
     const seenNow = () => { try { localStorage.setItem('jhvocab-game:shopseen', SHOP_NEW); } catch (e) { /* */ } el.classList.remove('shopnew'); const x = document.getElementById('shopTip'); if (x) x.remove(); shopTipGone = true; };
     if (!el.dataset.sn) { el.dataset.sn = '1'; el.addEventListener('click', () => { if (el.classList.contains('shopnew')) seenNow(); }, true); }
@@ -95,7 +96,7 @@
       const bar = document.getElementById('topbar'); if (!bar) return;
       el = document.createElement('a'); el.id = 'coinHud';
       const RET = '?ret=' + encodeURIComponent(location.origin + location.pathname + '#cnr');   // 冒險版按返回時回到這裡
-      if (SHOP) { el.href = SHOP + RET + '#mine'; el.title = '我的角色和靈魚池（金幣和冒險版共用，可以到商店買東西）'; }
+      if (SHOP) { el.href = SHOP + RET + '#shop'; el.title = '商店（金幣和冒險版共用）'; el.dataset.ret = RET; }   // 2026-12-18 使用者：💰 直接進商店，原本那頁併到 🧍
       bar.insertBefore(el, document.getElementById('hdGrowth'));
       if (SHOP) {   // 🐠 直接到冒險版的靈魚池（2026-12-14 使用者）
         const fb = document.createElement('a'); fb.id = 'hdTank'; fb.className = 'tank-hud'; fb.textContent = '🐠';
