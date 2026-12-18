@@ -31,6 +31,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.includes('/duel/')) return;   // 聽寫遊戲（iframe）：不經過快取，不然會被換成首頁而打不開（2026-12-18）
   if (url.pathname.includes('/audio/')) {
     e.respondWith((async () => {
       const ac = await caches.open(AUDIO_CACHE);
