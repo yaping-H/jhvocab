@@ -599,6 +599,7 @@ function showHome() {
     </div>
     <p class="muted small">建議每天約 15 分鐘：先把「複習」做完，再學 1～2 組新單字。不用趕，拼得出來才算真的學會。</p>
     <div id="offline" class="offline"></div>
+    ${window.Battle && Battle.cardHtml && typeof Game === 'undefined' ? Battle.cardHtml() : ''}
     ${installHint()}
   </div>`, { crumb: '', home: false, top: true });
   Offline.paint();
@@ -609,6 +610,7 @@ function showHome() {
   $('#goList').onclick = showList;
   $('#goSettings').onclick = showSettings;
   $$('.mode').forEach(b => (b.onclick = () => { S().mode = b.dataset.m; Store.save(); showHome(); }));
+  if (window.Battle && Battle.bindCard && typeof Game === 'undefined') Battle.bindCard(showHome);   // 魔物挑戰（battle.js，2026-12-18）；拿掉 battle.js 就回到原樣
 }
 
 /* 課本模式：選冊、選課 */
