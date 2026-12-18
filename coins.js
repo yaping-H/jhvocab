@@ -224,10 +224,12 @@
       el.innerHTML = `<div style="background:#fff;color:#1d2433;border-radius:18px;padding:18px 18px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)">
         <div style="font-size:72px;line-height:1.1">☁️</div><h2 style="margin:6px 0;font-size:24px">建立帳號，進度才不會不見</h2>
         <p style="margin:6px 0 14px;line-height:1.6">你已經背了 ${st.n} 組了！<br>現在的紀錄只存在這台，換手機或清掉瀏覽器就沒了。<br>建一個代號和密碼，手機、平板、電腦都能接著背。</p>
-        <div style="display:flex;gap:8px;justify-content:center"><button class="btn" type="button" data-a="no" style="font-size:17px;padding:10px 16px">以後再說</button>
-        <button class="btn primary" type="button" data-a="yes" style="font-size:17px;padding:10px 16px">建立帳號</button></div></div>`;
+        <button class="btn primary" type="button" data-a="yes" style="font-size:18px;padding:11px 16px;width:100%">建立帳號</button>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="button" data-a="no" style="flex:1;font-size:16px;padding:10px 6px">以後再說</button>
+        <button class="btn" type="button" data-a="local" style="flex:1;font-size:16px;padding:10px 6px">只在這台手機用</button></div></div>`;
       document.body.appendChild(el);
-      el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.remove(); if (b.dataset.a === 'yes') Sync.openLogin(); };
+      el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.remove(); if (b.dataset.a === 'yes') Sync.openLogin();
+        if (b.dataset.a === 'local') { st.shown = 99; try { localStorage.setItem('jhvocab-acctNudge', JSON.stringify(st)); } catch (e2) { /* */ } } };   // 只在這台用：之後不再提醒
     };
     setTimeout(go, 2000);
   }
