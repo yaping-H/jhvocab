@@ -54,9 +54,37 @@
   @keyframes cx-bump { 0% { transform:scale(1); } 40% { transform:scale(1.25); } 100% { transform:scale(1); } }
   .cx-float { position:fixed; z-index:9999; font-weight:800; color:#c98a00; pointer-events:none; animation: cx-up 1s ease-out forwards; }
   @keyframes cx-up { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-40px); } }
-  @media (max-width: 600px) { #coinHud { font-size:14px; padding:2px 7px; } }`;
+  @media (max-width: 600px) { #coinHud { font-size:14px; padding:2px 7px; } }
+  #coinHud.shopnew { animation: shopNewB .9s ease-in-out infinite; }
+  @keyframes shopNewB { 0%,100% { box-shadow: 0 0 0 1px rgba(255,196,0,.4); } 50% { box-shadow: 0 0 0 3px rgba(255,196,0,.9), 0 0 10px 2px rgba(255,196,0,.55); transform: scale(1.06); } }
+  #shopTip { position:fixed; z-index:9001; background:#f59f00; color:#fff; border-radius:12px; padding:7px 12px; font:800 15px/1.2 sans-serif; box-shadow:0 4px 14px rgba(0,0,0,.25); text-decoration:none; white-space:nowrap; animation: shopTipT 1.2s ease-in-out infinite; }
+  #shopTip::before { content:""; position:absolute; top:-7px; left:calc(var(--ax, 50%) - 7px); border:7px solid transparent; border-top:0; border-bottom-color:#f59f00; }
+  @keyframes shopTipT { 50% { transform:translateY(3px); } }`;
   document.head.appendChild(st);
 
+  // 商店有新商品：💰 一直閃＋「商店有新商品」，按了別的地方提示字就收；進過商店 💰 才停（2026-12-18 使用者）
+  // 以後上新商品，SHOP_NEW 改成新名字（冒險版 game.js 的 SHOP_NEW 也要一起改）
+  const SHOP_NEW = 'spell1';
+  let shopTipGone = false;
+  function shopNewHint(el) {
+    let seen = ''; try { seen = localStorage.getItem('jhvocab-game:shopseen') || ''; } catch (e) { /* */ }
+    const on = seen !== SHOP_NEW;
+    el.classList.toggle('shopnew', on);
+    let t = document.getElementById('shopTip');
+    const busy = () => document.querySelector('#fc, .cnr-play, .pr, #plQ, .rl-ov, .novel-full');
+    if (!on || shopTipGone || busy()) { if (t) t.remove(); return; }
+    if (t) return;
+    t = document.createElement('a'); t.id = 'shopTip'; t.textContent = '🛒 商店有新商品';
+    t.href = SHOP + '?ret=' + encodeURIComponent(location.origin + location.pathname + '#cnr') + '#shopnew';
+    t.onclick = () => { shopTipGone = true; };
+    document.body.appendChild(t);
+    const place = () => { if (busy()) { shopTipGone = true; t.remove(); return; } const r = el.getBoundingClientRect(); if (!r.width) { t.style.display = 'none'; return; } t.style.display = '';
+      const ev = document.getElementById('evtTip'), eb = ev && ev.style.display !== 'none' ? ev.getBoundingClientRect() : null;
+      t.style.top = ((eb && eb.bottom > r.bottom ? eb.bottom : r.bottom) + 8) + 'px'; t.style.left = Math.max(6, r.left + r.width / 2 - t.offsetWidth / 2) + 'px'; t.style.setProperty('--ax', (r.left + r.width / 2 - parseFloat(t.style.left)) + 'px'); };
+    place();
+    const watch = setInterval(() => { if (!document.getElementById('shopTip')) return clearInterval(watch); place(); }, 400);
+    setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (e.target === t) return; shopTipGone = true; t.remove(); document.removeEventListener('pointerdown', off, true); }, true), 300);
+  }
   function hud(bump) {
     let el = document.getElementById('coinHud');
     if (!el) {
@@ -75,6 +103,7 @@
       }
     }
     el.textContent = `💰 ${kfmt(balance())}`; el.setAttribute('aria-label', `金幣 ${fmt(balance())}`);
+    if (SHOP) shopNewHint(el);
     const cb = document.getElementById('hdChar');
     if (cb) {
       const g = parse(localStorage.getItem(RPG)) || {};
