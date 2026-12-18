@@ -334,7 +334,7 @@
   function choiceHtml() {
     const tk = parse(localStorage.getItem('jhvocab-game:tank')) || {}, fish = tk.fish || [];
     const hungry = fish.filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length;   // 跟冒險版一樣：半飽以下算餓
-    return `<div class="g-choice2">
+    return `${window.Battle ? Battle.btnHtml() : ''}<div class="g-choice2">
         <a class="btn gbtn big" href="${goGame('#shop')}">🛒 去商店</a>
         <a class="btn gbtn fish big ${hungry ? 'glow' : ''}" href="${goGame('#tank')}">${hungry ? '🍤 魚餓了，餵魚去' : fish.length ? '🐠 看我的靈魚池' : '🐠 去買第一條魚'}</a>
       </div>`;
@@ -374,6 +374,7 @@
     const a = document.getElementById('gSpin'), b = document.getElementById('gSpinS');
     if (a) a.onclick = () => openSpin(false);
     if (b) b.onclick = () => openSpin(true);
+    if (window.Battle) Battle.bind();   // 打小怪（battle.js，從冒險版複製，2026-12-18）
   }
 
   // 天機寶鼎畫面（蓋在上面的視窗）；獎品清單 prizes.js 第一次拉的時候才載入（不拖慢開網站）
@@ -562,6 +563,6 @@
     const kpAll = (g.kp || 0) + Math.max(0, (o.kp || 0) - ((g.kpx || {})[dev] || 0));
     return { found, n: Math.min(n, 3), need: 3, kp: kpAll % 4, kpn: 4, keys: Math.floor(kpAll / 4) };
   }
-  window.Game = GAMEON ? { chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward }
+  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); } }
     : { earn, coins: balance, hud };
 })();
