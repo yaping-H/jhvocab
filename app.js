@@ -1365,7 +1365,7 @@ function installHint() {
 function showStart() {
   // 自製影片網站（單字術-影音互動）：開始畫面只有「看影片學單字」（index.html 設 window.SITE）
   if (window.SITE && SITE.own && window.CnnRead) {
-    screen(`<button class="action pt-home" id="goTest"><h3>🎯 實力測驗</h3><p>3～5 分鐘測出你的單字量，看看自己是什麼修為境界，也告訴你該從哪一包開始背。</p></button>
+    screen(`<button class="action pt-home" id="goTest"><h3>🎯 實力測驗</h3><p>3～5 分鐘測出你的單字量，測出你是什麼靈根，也告訴你該從哪一包開始背。</p></button>
     <div class="card center stack start">
       <div class="start-icon">🎬</div>
       <h2 style="margin:0">${SITE.name}</h2>
@@ -1381,7 +1381,7 @@ function showStart() {
     $('#startBtn').onclick = () => { Speech.unlock(); CnnRead.open(); };
     return;
   }
-  screen(`<button class="action pt-home" id="goTest"><h3>🎯 實力測驗</h3><p>3～5 分鐘測出你的單字量，看看自己是什麼修為境界，也告訴你該從哪一包開始背。</p></button>
+  screen(`<button class="action pt-home" id="goTest"><h3>🎯 實力測驗</h3><p>3～5 分鐘測出你的單字量，測出你是什麼靈根，也告訴你該從哪一包開始背。</p></button>
   <div class="card center stack start">
     <div class="start-icon">Aa</div>
     <h2 style="margin:0">國中英文單字王</h2>
