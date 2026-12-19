@@ -563,6 +563,6 @@
     const kpAll = (g.kp || 0) + Math.max(0, (o.kp || 0) - ((g.kpx || {})[dev] || 0));
     return { found, n: Math.min(n, 3), need: 3, kp: kpAll % 4, kpn: 4, keys: Math.floor(kpAll / 4) };
   }
-  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); }, addXf: n => { const [x, o] = mine(); o.xf = (o.xf || 0) + n; put(x); hud(true); } }   // addXf：仙界碎片（小說閱讀測驗，冒險版 credit 時加進 G.xf）   // addSup：送 1 次超高級天機寶鼎（閱讀活動 2026-12-19）
+  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); }, addXf: (n, k) => { const f = k === 'zf' ? 'zf' : 'xf', [x, o] = mine(); o[f] = (o[f] || 0) + n; put(x); hud(true); } }   // addXf：仙界碎片 xf／字訣碎片 zf（小說閱讀測驗，冒險版 credit 時加進 G.xf／G.zf）   // addSup：送 1 次超高級天機寶鼎（閱讀活動 2026-12-19）
     : { earn, coins: balance, hud };
 })();
