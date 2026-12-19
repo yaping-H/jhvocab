@@ -64,8 +64,8 @@
 
   // 商店有新商品：💰 一直閃＋「商店有新商品」，按了別的地方提示字就收；進過商店 💰 才停（2026-12-18 使用者）
   // 以後上新商品，SHOP_NEW 改成新名字（冒險版 game.js 的 SHOP_NEW 也要一起改）
-  const SHOP_NEW = 'spell1';
-  const SHOP_NEW_N = '縮放液、彩液';   // 提示寫出新商品名稱（2026-12-18 使用者：「xxx 上架了，快來體驗」）
+  const SHOP_NEW = 'rbp1';
+  const SHOP_NEW_N = '紅豆丹';   // 提示寫出新商品名稱（2026-12-18 使用者：「xxx 上架了，快來體驗」）
   let shopTipGone = false;
   function shopNewHint(el) {
     let seen = ''; try { seen = localStorage.getItem('jhvocab-game:shopseen') || ''; } catch (e) { /* */ }
@@ -563,6 +563,6 @@
     const kpAll = (g.kp || 0) + Math.max(0, (o.kp || 0) - ((g.kpx || {})[dev] || 0));
     return { found, n: Math.min(n, 3), need: 3, kp: kpAll % 4, kpn: 4, keys: Math.floor(kpAll / 4) };
   }
-  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); }, addTk: () => { const [x, o] = mine(); o.tk = (o.tk || 0) + 1; put(x); hud(true); }, addXf: (n, k) => { const f = k === 'zf' ? 'zf' : 'xf', [x, o] = mine(); o[f] = (o[f] || 0) + n; put(x); hud(true); } }   // addXf：仙界碎片 xf／字訣碎片 zf（小說閱讀測驗，冒險版 credit 時加進 G.xf／G.zf）   // addSup：送 1 次超高級天機寶鼎（閱讀活動 2026-12-19）
+  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); }, addTk: () => { const [x, o] = mine(); o.tk = (o.tk || 0) + 1; put(x); hud(true); }, addRb: () => { const [x, o] = mine(); o.rb = (o.rb || 0) + 1; put(x); hud(true); }, addXf: (n, k) => { const f = k === 'zf' ? 'zf' : 'xf', [x, o] = mine(); o[f] = (o[f] || 0) + n; put(x); hud(true); } }   // addXf：仙界碎片 xf／字訣碎片 zf（小說閱讀測驗，冒險版 credit 時加進 G.xf／G.zf）   // addSup：送 1 次超高級天機寶鼎（閱讀活動 2026-12-19）
     : { earn, coins: balance, hud };
 })();
