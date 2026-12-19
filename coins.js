@@ -529,7 +529,7 @@
     .g-spinbtn { background:linear-gradient(#ffd54a,#f59e0b); color:#5a3300; border:3px solid #b86e00; font-weight:800; box-shadow:0 4px 0 #b86e00; width:100%; font-size:18px; }
     .g-spinbtn span { font-size:14px; margin-left:8px; opacity:.85; } .g-spinbtn:disabled { filter:grayscale(.7); opacity:.6; box-shadow:none; }
     .g-spinbtn.sup { background:linear-gradient(#fff3b0,#f7c948 45%,#d4a017); border-color:#8a5a00; box-shadow:0 4px 0 #8a5a00,0 0 14px #ffd43b; }
-    #cxSpin { position:fixed; inset:0; z-index:9000; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:12px; }
+    #cxSpin { position:fixed; inset:0; z-index:9500; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:12px; }
     #cxSpin[hidden] { display:none; }
     .cx-sp-card { background:#fff; border-radius:18px; padding:16px; width:min(440px,100%); display:flex; flex-direction:column; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
     .cx-sp-card.sup { background:linear-gradient(#fffbea,#fff); border:3px solid #ffd43b; }
@@ -563,6 +563,6 @@
     const kpAll = (g.kp || 0) + Math.max(0, (o.kp || 0) - ((g.kpx || {})[dev] || 0));
     return { found, n: Math.min(n, 3), need: 3, kp: kpAll % 4, kpn: 4, keys: Math.floor(kpAll / 4) };
   }
-  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); } }
+  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); } }   // addSup：送 1 次超高級天機寶鼎（閱讀活動 2026-12-19）
     : { earn, coins: balance, hud };
 })();
