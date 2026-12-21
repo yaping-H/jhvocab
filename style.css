@@ -483,3 +483,9 @@ table.words .zh-cell { word-break: break-word; }
   #topbar { gap: 5px !important; padding-left: 8px !important; padding-right: 8px !important; }
   #topbar .tank-hud { width: 28px; height: 28px; }
 }
+
+/* 2026-12-21 平板：上排分頁不要折行變高（「③ 今日任務」換行讓整排變 72px）。只動 481px 以上，手機規則不變 */
+@media (min-width: 481px) {
+  .cnr-tabs.lm6 .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; min-width: 0; }
+  .cnr-tabs.lm6 .btn[data-tab="today"] { flex-grow: 1.4; }
+}
