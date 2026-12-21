@@ -280,7 +280,7 @@
     // 2026-12-18 使用者：複習完一組也算
     {
       const g = rpg(), cg0 = (g.cgx || {})[dev] || 0, pend0 = Math.max(0, (o.cg || 0) - cg0);
-      const found = g.chf != null ? !!g.chf : Math.floor((g.kp || 0) / 4) > 0;
+      const found = !!g.chOwn || (g.chf != null ? !!g.chf : Math.floor((g.kp || 0) / 4) > 0);   // chOwn：找到過就永遠留著（2026-12-21）
       o.cg = (o.cg || 0) + 1;
       if (!found && (g.chq || 0) + pend0 < 3 && (g.chq || 0) + pend0 + 1 >= 3) { r.chest = 1; setTimeout(chestFound, 1500); }
       else if (!found && (g.chq || 0) + pend0 + 1 === 2) setTimeout(() => chestFound(true), 1500);   // 練完第 2 組：咦？前方疑似有寶箱
@@ -296,6 +296,15 @@
       const G = rpg(), gd = G.dg && G.dg.d === D ? G.dg : null;
       if (gd) { n += gd.n || 0; rv += gd.r || 0; t2 = t2 || !!gd.t2; ss = ss || !!gd.ss; }
       r.dn = n; r.drv = rv;
+      // 鑰匙拼圖（2026-12-21 使用者，和冒險版 dayGroup 一樣）：新單字每 2 組 1 片、一天最多 5 片；複習每 3 組 1 片；冒險版＋單字術合起來算、不重複
+      //   這台記 dgnn／dgrr（新組數／複習組數）、dgkn／dgkr（送了幾片），都是日期×100＋數字；冒險版記在 G.dg.nn／rr／kn／kr
+      { if (wasNew) o.dgnn = D * 100 + day(o.dgnn) + 1; else o.dgrr = D * 100 + day(o.dgrr) + 1;
+        let nn = 0, rr = 0, kn = 0, kr = 0; for (const oo of Object.values(x.s || {})) if (oo) { nn += day(oo.dgnn); rr += day(oo.dgrr); kn += day(oo.dgkn); kr += day(oo.dgkr); }
+        if (gd) { nn += gd.nn || 0; rr += gd.rr || 0; kn += gd.kn || 0; kr += gd.kr || 0; }
+        const dn = Math.min(5, Math.floor(nn / 2)) - kn; if (dn > 0) { o.dgkn = D * 100 + day(o.dgkn) + dn; o.kp = (o.kp || 0) + dn; kn += dn; }
+        const dr = Math.floor(rr / 3) - kr; if (dr > 0) { o.dgkr = D * 100 + day(o.dgkr) + dr; o.kp = (o.kp || 0) + dr; }
+        if ((dn > 0 ? dn : 0) + (dr > 0 ? dr : 0)) r.kp = (dn > 0 ? dn : 0) + (dr > 0 ? dr : 0);
+        r.kpTip = !wasNew ? `複習再 ${3 - rr % 3} 組得 1 片鑰匙拼圖（複習每 3 組 1 片）` : kn >= 5 ? '新單字今天的鑰匙拼圖已經拿滿 5 / 5 片了，複習還可以拿' : `新單字再 ${2 - nn % 2} 組得 1 片鑰匙拼圖（今天 ${kn} / 5 片）`; }
       if (n >= 3 && !ss) { o.dgss = D; o.ss = (o.ss || 0) + 1; r.sup = 1; }
       if (n >= 3 && !t2 && rv > 0) { o.dgt2 = D; o.t2 = (o.t2 || 0) + 1; r.t2 = 1; r.ticket = true; }
     }
@@ -318,7 +327,7 @@
     el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
     el.innerHTML = `<div style="background:#fff;color:#1d2433;border-radius:18px;padding:18px 18px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)">
       <div><svg viewBox="0 0 120 110" width="130" height="120" aria-hidden="true">    <ellipse cx="60" cy="104" rx="46" ry="5" fill="rgba(0,0,0,.15)"/>    <g><rect x="14" y="50" width="92" height="52" rx="6" fill="#a0522d" stroke="#5c2e10" stroke-width="3"/>      <rect x="14" y="62" width="92" height="8" fill="#e0a526" stroke="#8a5a00" stroke-width="2"/>      <rect x="50" y="58" width="20" height="22" rx="3" fill="#ffd43b" stroke="#8a5a00" stroke-width="2.5"/><circle cx="60" cy="69" r="3" fill="#5c2e10"/></g>    <g><path d="M14 52 Q14 20 60 20 Q106 20 106 52 Z" fill="#b5652f" stroke="#5c2e10" stroke-width="3"/>      <path d="M48 21 L48 52 M72 21 L72 52" stroke="#e0a526" stroke-width="6"/></g>  </svg></div>${tease ? '<h2 style="margin:6px 0;font-size:24px">咦？</h2><p style="margin:6px 0 14px;line-height:1.6">前方疑似有寶箱……<br>再繼續往前可能可以找到！</p>'
-        : '<h2 style="margin:6px 0;font-size:24px">🎁 發現寶箱！</h2><p style="margin:6px 0 14px;line-height:1.6">練完 3 組單字，你找到一個寶箱！<br>完成「今日任務」拿鑰匙拼圖，湊滿 4 片就能打開。<br><small style="color:#6b7280">寶箱放在 💰「我的角色」裡</small></p>'}
+        : '<h2 style="margin:6px 0;font-size:24px">🎁 發現寶箱！</h2><p style="margin:6px 0 14px;line-height:1.6">練完 3 組單字，你找到一個寶箱！<br>練單字、做複習都會拿到鑰匙拼圖（寶箱找到後會一直留著），湊滿 4 片就能打開。<br><small style="color:#6b7280">寶箱放在 💰「我的角色」裡</small></p>'}
       <button class="btn primary" type="button" style="font-size:18px;padding:10px 28px">${tease ? '繼續前進！' : '好！'}</button></div>`;
     if (tease) { const sv = el.querySelector('svg'); if (sv) sv.style.filter = 'brightness(0) drop-shadow(0 0 10px #ffd43b) drop-shadow(0 0 22px #ffb703)'; }
     document.body.appendChild(el);
@@ -360,7 +369,24 @@
     return `+${lsTxt(u)}靈石`;
   }
   // 鑰匙拼圖（2026-12-16 使用者，和冒險版一樣）：每天完成今日任務送 1 片（一天最多 1 片）；記在 o.kp，冒險版 credit 時加進去
+  // 清心印（2026-12-21）：cnnread 今日複習全部完成時呼叫 → 每組 2,000 金幣（最多 10 組）、魚缸慶祝記號、恭喜畫面＋今天的獎品總結
+  function qxSeal(M, day, n) {
+    if (!GAMEON) return 0;
+    const coins = earn('qxy:' + day, 2000 * Math.min(10, M || 1)) || 0;
+    try { localStorage.setItem('jhvocab-game:qxparty', day); } catch (e) { /* */ }
+    const items = [];
+    try { const [x, o] = mine(), D = +new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10).replace(/-/g, ''), G = rpg(), gd = G.dg && G.dg.d === D ? G.dg : {};
+      let t2 = !!gd.t2, ss = !!gd.ss; for (const oo of Object.values(x.s || {})) { if (oo && oo.dgt2 === D) t2 = true; if (oo && oo.dgss === D) ss = true; }
+      if (t2) items.push('🎫 特級活動券 1 張'); if (ss) items.push('🌟 特級天機寶鼎 1 次');
+      const dd = v => Math.floor((v || 0) / 100) === D ? (v || 0) % 100 : 0; let kn = gd.kn || 0, kr = gd.kr || 0; for (const oo of Object.values(x.s || {})) if (oo) { kn += dd(oo.dgkn); kr += dd(oo.dgkr); }
+      let bao = 0; if (!kr) { o.dgkr = D * 100 + dd(o.dgkr) + 1; o.kp = (o.kp || 0) + 1; put(x); kr = 1; bao = 1; }   // 保底：完成今日複習、今天還沒從複習拿到拼圖 → 送 1 片（2026-12-21 使用者，不重疊）
+      if (kn + kr) items.push(`🧩 鑰匙拼圖 ${kn + kr} 片${bao ? '（含完成今日複習 1 片）' : ''}`); } catch (e) { /* */ }
+    if (window.QxRite) window.QxRite.show(n, coins, items);
+    hud(true);
+    return coins;
+  }
   function dailyPiece() {
+    return null;   // 2026-12-21 使用者：鑰匙拼圖改成每練完 2 組送 1 片（groupDone），今日任務不再另外送
     if (!GAMEON) return null;
     const d = new Date().toLocaleDateString('sv');
     if (localStorage.getItem('kp-day') === d) return null;
@@ -378,6 +404,7 @@
       ${res.t2 ? `<p class="g-spin-note sup">🎫 今天累計練完 ${res.dn} 組（有複習），這組送你 1 張特級活動券（可以參加靈魚池音樂會）！</p>` : ''}
       ${res.ticket && res.ticket !== true ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以參加靈魚池活動或拉天機寶鼎一次）！</p>' : ''}
       ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次天機寶鼎！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
+      ${res.kp ? `<p class="g-spin-note">🧩 今天累計練完 ${res.dn} 組，送你 ${res.kp} 片鑰匙拼圖！（冒險版的寶箱用）</p>` : res.kpTip ? `<p class="muted small" style="margin:0">🧩 ${res.kpTip}</p>` : ''}
       ${res.sup ? '<p class="g-spin-note sup">🌟 今天累計練完 3 組，送你 1 次特級天機寶鼎！</p>' : res.dn && res.dn < 3 ? `<p class="muted small" style="margin:0">今天累計練完 ${res.dn} / 3 組（新單字＋複習都算），第 3 組送特級天機寶鼎${res.drv ? '和特級活動券' : ''}。</p>` : ''}
       ${spinBtns()}
       ${choiceHtml()}
@@ -571,11 +598,11 @@
   function chestProg() {
     if (!GAMEON) return null;
     const [, o] = mine(), g = rpg(), cg0 = (g.cgx || {})[dev] || 0, pend = Math.max(0, (o.cg || 0) - cg0);
-    let found = g.chf != null ? !!g.chf : Math.floor((g.kp || 0) / 4) > 0, n = (g.chq || 0) + pend;
+    let found = !!g.chOwn || (g.chf != null ? !!g.chf : Math.floor((g.kp || 0) / 4) > 0), n = (g.chq || 0) + pend;
     if (!found && n >= 3) { found = true; n = 0; }
     const kpAll = (g.kp || 0) + Math.max(0, (o.kp || 0) - ((g.kpx || {})[dev] || 0));
     return { found, n: Math.min(n, 3), need: 3, kp: kpAll % 4, kpn: 4, keys: Math.floor(kpAll / 4) };
   }
-  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); }, addTk: () => { const [x, o] = mine(); o.tk = (o.tk || 0) + 1; put(x); hud(true); }, addYs: () => { const [x, o] = mine(); o.ys = (o.ys || 0) + 1; put(x); hud(true); },   /* 御時碎片（文法，2026-12-20），冒險版 credit 時放進儲物袋 */ addRb: () => { const [x, o] = mine(); o.rb = (o.rb || 0) + 1; put(x); hud(true); }, addKp: () => { const [x, o] = mine(); o.kp = (o.kp || 0) + 1; o.cg = (o.cg || 0) + 1; put(x); hud(true); },   /* addKp：小說讀完一章送 1 片鑰匙拼圖，也算練完 1 組（2026-12-20 使用者） */ addSh: k => { if (!/^(xt|rbd|xf|zf)$/.test(k)) return; const [x, o] = mine(); o[k] = (o[k] || 0) + 1; put(x); hud(true); },   /* 小說連對 20 題掉的碎片（2026-12-20 使用者）：玄鐵 xt／紅豆丹碎片 rbd／仙界 xf／字訣 zf，冒險版 credit 時加進去 */ addXf: (n, k) => { const f = k === 'zf' ? 'zf' : 'xf', [x, o] = mine(); o[f] = (o[f] || 0) + n; put(x); hud(true); } }   // addXf：仙界碎片 xf／字訣碎片 zf（小說閱讀測驗，冒險版 credit 時加進 G.xf／G.zf）   // addSup：送 1 次特級天機寶鼎（閱讀活動 2026-12-19）
+  window.Game = GAMEON ? { on: () => true, qxSeal, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); }, addTk: () => { const [x, o] = mine(); o.tk = (o.tk || 0) + 1; put(x); hud(true); }, addYs: () => { const [x, o] = mine(); o.ys = (o.ys || 0) + 1; put(x); hud(true); },   /* 御時碎片（文法，2026-12-20），冒險版 credit 時放進儲物袋 */ addRb: () => { const [x, o] = mine(); o.rb = (o.rb || 0) + 1; put(x); hud(true); }, addKp: () => { const [x, o] = mine(); o.kp = (o.kp || 0) + 1; o.cg = (o.cg || 0) + 1; put(x); hud(true); },   /* addKp：小說讀完一章送 1 片鑰匙拼圖，也算練完 1 組（2026-12-20 使用者） */ addSh: k => { if (!/^(xt|rbd|xf|zf)$/.test(k)) return; const [x, o] = mine(); o[k] = (o[k] || 0) + 1; put(x); hud(true); },   /* 小說連對 20 題掉的碎片（2026-12-20 使用者）：玄鐵 xt／紅豆丹碎片 rbd／仙界 xf／字訣 zf，冒險版 credit 時加進去 */ addXf: (n, k) => { const f = k === 'zf' ? 'zf' : 'xf', [x, o] = mine(); o[f] = (o[f] || 0) + n; put(x); hud(true); } }   // addXf：仙界碎片 xf／字訣碎片 zf（小說閱讀測驗，冒險版 credit 時加進 G.xf／G.zf）   // addSup：送 1 次特級天機寶鼎（閱讀活動 2026-12-19）
     : { earn, coins: balance, hud };
 })();
