@@ -270,7 +270,7 @@
     };
     setTimeout(go, 2000);
   }
-  function groupDone(q, wasNew) {
+  function groupDone(q, wasNew, isRv) {   // isRv：今天第一次練完的到期複習組；重練舊組不算今天的組數（2026-12-21）
     fishNudge();
     acctNudge();
     const r = { spin: 0, sup: 0, reason: '' };
@@ -288,7 +288,7 @@
     // 今天累計的組數（2026-12-21 使用者，和冒險版 game.js dayGroup 一樣）：新單字＋複習都算，第 3 組送特級天機寶鼎；
     // 有複習組時，達成的那一組改送 1 張特級活動券（不送一般活動券）。o.t2 累計送的特級活動券。
     // 今天的進度存成數字（同步合併是「數字取大的」）：dgn = 日期×100＋組數、dgr = 日期×100＋複習組數、dgt2／dgss = 送過的那天日期
-    {
+    if (wasNew || isRv) {
       const D = +new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10).replace(/-/g, ''), day = v => Math.floor((v || 0) / 100) === D ? (v || 0) % 100 : 0;
       o.dgn = D * 100 + day(o.dgn) + 1; if (!wasNew) o.dgr = D * 100 + day(o.dgr) + 1;
       let n = 0, rv = 0, t2 = false, ss = false;
