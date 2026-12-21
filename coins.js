@@ -10,6 +10,8 @@
   const VER = (sc && sc.dataset.ver) || 'jhvocab';
   const KEY = VER + ':coinx', RPG = 'jhvocab-game:rpg', DAY = 'coinx-day', DEV = 'coinx-dev';
   const SHOP = (window.SITE && window.SITE.shop) || '';
+  // 靈魚池的仙級自動餵食器今天開著（冒險版 fish.js T.af = 台灣日期）：魚餓了會自動餵，不提醒「魚餓了」（2026-12-21）
+  const afOnTank = t => !!(t && t.af && t.af === new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10));
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const parse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
@@ -128,7 +130,7 @@
       const g = rpg(), xs = ledger().s || {}, tkx = g.tkx || {};
       let tk = (g.tickets || []).filter(t => !t.u).length;
       for (const [d, o] of Object.entries(xs)) tk += Math.max(0, (o.tk || 0) - (tkx[d] || 0));   // 單字術給了、還沒進冒險版的活動券
-      let hg = 0; try { hg = (((JSON.parse(localStorage.getItem('jhvocab-game:tank') || 'null') || {}).fish) || []).filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length; } catch (e) { /* */ }
+      let hg = 0; try { hg = afOnTank(JSON.parse(localStorage.getItem('jhvocab-game:tank') || 'null')) ? 0 : (((JSON.parse(localStorage.getItem('jhvocab-game:tank') || 'null') || {}).fish) || []).filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length; } catch (e) { /* */ }
       evtHint(fb2, true, tk > 0 || balance() >= 20000, hg); }   // 有活動就閃（沒錢才會去賺，2026-12-15 使用者）
     try { spinHud(); } catch (e) { /* */ }
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
@@ -140,7 +142,7 @@
   // 練習中魚餓了（2026-12-17 使用者）：練完一組時，在「發現寶箱」同一個位置跳一張卡片提醒；這次打開網站只跳一次。
   // 寶箱卡片也要跳的話，等寶箱卡片關掉再跳，不會疊在一起
   function fishNudge() {
-    let hg = 0; try { hg = (((JSON.parse(localStorage.getItem('jhvocab-game:tank') || 'null') || {}).fish) || []).filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length; } catch (e) { /* */ }
+    let hg = 0; try { hg = afOnTank(JSON.parse(localStorage.getItem('jhvocab-game:tank') || 'null')) ? 0 : (((JSON.parse(localStorage.getItem('jhvocab-game:tank') || 'null') || {}).fish) || []).filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length; } catch (e) { /* */ }
     if (!hg) return;
     try { if (sessionStorage.getItem('fishNudge')) return; sessionStorage.setItem('fishNudge', '1'); } catch (e) { return; }
     const go = () => {
@@ -185,7 +187,7 @@
 
   /* ---- 冒險版的天機寶鼎、連對靈石，在單字術也有（2026-12-15 使用者） ----
      單字術沒有冒險版的程式，不能直接改冒險版的存檔（會蓋掉）。所以記在同一份 coinx 的 s[這台裝置]：
-       n／u：送的／用掉的天機寶鼎次數，ss／su：超高級天機寶鼎，ls：連對掉的下品靈石，pz：在這裡拉到的獎品（照順序）
+       n／u：送的／用掉的天機寶鼎次數，ss／su：特級天機寶鼎，ls：連對掉的下品靈石，pz：在這裡拉到的獎品（照順序）
      這些數字只會變多（同步時取大的），冒險版打開時（game.js credit）把差的算進冒險版的存檔。
      這裡顯示的次數＝冒險版的次數＋這邊還沒算進去的。只有接冒險版的網站（SITE.shop）才開。 */
   const GAMEON = !!SHOP;
@@ -242,7 +244,7 @@
     el.className = ''; el.hidden = combo < 2;
     el.innerHTML = `🔥 連對 <b>${combo}</b><small> / 10</small>`;
   }
-  // 天機寶鼎怎麼拿（和冒險版 game.js groupDone 一樣）：新組答的題目累計滿 20 題送 1 次（送了就歸零）；連續練完 3 組新的送超高級天機寶鼎
+  // 天機寶鼎怎麼拿（和冒險版 game.js groupDone 一樣）：新組答的題目累計滿 20 題送 1 次（送了就歸零）；連續練完 3 組新的送特級天機寶鼎
   // 單字術訪客：背完第 3 組時輕輕提醒建立帳號（之後最多再提醒 2 次，每次至少隔 7 天；按「以後再說」就關掉）（2026-12-18 使用者）
   function acctNudge() {
     if (!(window.SITE && SITE.own && window.Sync && Sync.openLogin) || Sync.on) return;
@@ -283,6 +285,20 @@
       if (!found && (g.chq || 0) + pend0 < 3 && (g.chq || 0) + pend0 + 1 >= 3) { r.chest = 1; setTimeout(chestFound, 1500); }
       else if (!found && (g.chq || 0) + pend0 + 1 === 2) setTimeout(() => chestFound(true), 1500);   // 練完第 2 組：咦？前方疑似有寶箱
     }
+    // 今天累計的組數（2026-12-21 使用者，和冒險版 game.js dayGroup 一樣）：新單字＋複習都算，第 3 組送特級天機寶鼎；
+    // 有複習組時，達成的那一組改送 1 張特級活動券（不送一般活動券）。o.t2 累計送的特級活動券。
+    // 今天的進度存成數字（同步合併是「數字取大的」）：dgn = 日期×100＋組數、dgr = 日期×100＋複習組數、dgt2／dgss = 送過的那天日期
+    {
+      const D = +new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10).replace(/-/g, ''), day = v => Math.floor((v || 0) / 100) === D ? (v || 0) % 100 : 0;
+      o.dgn = D * 100 + day(o.dgn) + 1; if (!wasNew) o.dgr = D * 100 + day(o.dgr) + 1;
+      let n = 0, rv = 0, t2 = false, ss = false;
+      for (const oo of Object.values(x.s || {})) { if (!oo) continue; n += day(oo.dgn); rv += day(oo.dgr); t2 = t2 || oo.dgt2 === D; ss = ss || oo.dgss === D; }
+      const G = rpg(), gd = G.dg && G.dg.d === D ? G.dg : null;
+      if (gd) { n += gd.n || 0; rv += gd.r || 0; t2 = t2 || !!gd.t2; ss = ss || !!gd.ss; }
+      r.dn = n; r.drv = rv;
+      if (n >= 3 && !ss) { o.dgss = D; o.ss = (o.ss || 0) + 1; r.sup = 1; }
+      if (n >= 3 && !t2 && rv > 0) { o.dgt2 = D; o.t2 = (o.t2 || 0) + 1; r.t2 = 1; r.ticket = true; }
+    }
     if (!wasNew) {
       r.reason = '這組之前練過了，再練一次不算天機寶鼎的題數（答對新的題目一樣有金幣）。';
       put(x); hud();
@@ -290,14 +306,10 @@
     }
     const st = parse(localStorage.getItem('spin-local')) || { q: 0, n: 0, t: 0 };
     // 活動券（2026-12-15 使用者，和冒險版一樣）：第一次練完一組新單字（至少答 10 題）送 1 張；記在 o.tk，冒險版 credit 時加進去
-    if ((q || 0) >= 10) { o.tk = (o.tk || 0) + 1; r.ticket = 1; }
+    if ((q || 0) >= 10 && !r.t2) { o.tk = (o.tk || 0) + 1; r.ticket = 1; }
     st.q += q || 0;
     if (st.q >= 20) { o.n = (o.n || 0) + 1; st.q = 0; r.spin = 1; }
     else r.reason = `天機寶鼎題數：${st.q} / 20，練下一組新單字會接著算。`;
-    const now = Date.now();
-    st.n = now - (st.t || 0) <= 30 * 60 * 1000 ? (st.n || 0) + 1 : 1; st.t = now;
-    if (st.n >= 3) { o.ss = (o.ss || 0) + 1; st.n = 0; r.sup = 1; }
-    r.stk = st.n;
     localStorage.setItem('spin-local', JSON.stringify(st)); put(x); hud();
     return r;
   }
@@ -314,7 +326,7 @@
     el.querySelector('button').onclick = () => el.remove();
   }
   const spinBtns = () => (avail(false) > 0 ? `<button class="btn g-spinbtn" id="gSpin">🎰 天機寶鼎！<span>還有 ${avail(false)} 次</span></button>` : '')
-    + (avail(true) > 0 ? `<button class="btn g-spinbtn sup" id="gSpinS">🌟 超高級天機寶鼎！<span>還有 ${avail(true)} 次</span></button>` : '');
+    + (avail(true) > 0 ? `<button class="btn g-spinbtn sup" id="gSpinS">🌟 特級天機寶鼎！<span>還有 ${avail(true)} 次</span></button>` : '');
   // 結算畫面和冒險版一致（2026-12-15 使用者）：第一次就答對、金幣夠換哪個裝備、去商店／靈魚池
   const goGame = h => SHOP + '?ret=' + encodeURIComponent(location.origin + location.pathname + '#cnr') + h;
   if (GAMEON && !window.GAME_ITEMS) { const sc = document.createElement('script'); sc.src = 'game_items.js?v=' + ((window.SITE && window.SITE.pv) || '1'); document.head.appendChild(sc); }
@@ -333,7 +345,7 @@
   }
   function choiceHtml() {
     const tk = parse(localStorage.getItem('jhvocab-game:tank')) || {}, fish = tk.fish || [];
-    const hungry = fish.filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length;   // 跟冒險版一樣：半飽以下算餓
+    const hungry = afOnTank(tk) ? 0 : fish.filter(f => 1 - (Date.now() - (f.ft || 0)) / (48 * 36e5) < 0.5).length;   // 跟冒險版一樣：半飽以下算餓
     return `${window.Battle ? Battle.btnHtml() : ''}<div class="g-choice2">
         <a class="btn gbtn big" href="${goGame('#shop')}">🛒 去商店</a>
         <a class="btn gbtn fish big ${hungry ? 'glow' : ''}" href="${goGame('#tank')}">${hungry ? '🍤 魚餓了，餵魚去' : fish.length ? '🐠 看我的靈魚池' : '🐠 去買第一條魚'}</a>
@@ -363,9 +375,10 @@
       <div class="g-result-row">💰 這一組賺到 <b>${fmt(res.coins || 0)}</b> 金幣，目前共 <b>${fmt(balance())}</b></div>
       ${res.q ? `<div class="g-result-row">🎯 第一次就答對：${res.ok} / ${res.q} 題（${Math.round((res.ok || 0) / res.q * 100)}%）</div>` : ''}
       ${up ? `<p class="g-canbuy">🛒 金幣夠了，可以換「${up.n}」！</p>` : ''}
-      ${res.ticket ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以參加靈魚池活動或拉天機寶鼎一次）！</p>' : ''}
+      ${res.t2 ? `<p class="g-spin-note sup">🎫 今天累計練完 ${res.dn} 組（有複習），這組送你 1 張特級活動券（可以參加靈魚池音樂會）！</p>` : ''}
+      ${res.ticket && res.ticket !== true ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以參加靈魚池活動或拉天機寶鼎一次）！</p>' : ''}
       ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次天機寶鼎！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
-      ${res.sup ? '<p class="g-spin-note sup">🌟 連續練完 3 組，送你 1 次超高級天機寶鼎！</p>' : res.stk ? `<p class="muted small" style="margin:0">連續練完 ${res.stk} / 3 組新單字，再 ${3 - res.stk} 組送超高級天機寶鼎（30 分鐘內接著練）。</p>` : ''}
+      ${res.sup ? '<p class="g-spin-note sup">🌟 今天累計練完 3 組，送你 1 次特級天機寶鼎！</p>' : res.dn && res.dn < 3 ? `<p class="muted small" style="margin:0">今天累計練完 ${res.dn} / 3 組（新單字＋複習都算），第 3 組送特級天機寶鼎${res.drv ? '和特級活動券' : ''}。</p>` : ''}
       ${spinBtns()}
       ${choiceHtml()}
     </div>`;
@@ -419,8 +432,8 @@
     const all = [...P.gear, ...P.tank, ...ODDS[sup ? 's' : 'n'].map(([, k]) => special(k))];
     const rnd = () => all[Math.floor(Math.random() * all.length)];
     box.innerHTML = `<div class="cx-sp-card g-slot-page ${sup ? 'sup' : ''}">
-      <div class="cx-sp-h"><b>${sup ? '🌟 超高級天機寶鼎' : '🎰 天機寶鼎'}</b><span>還有 <b id="cxLeft">${avail(sup)}</b> 次</span></div>
-      ${avail(false) > 0 && avail(true) > 0 ? `<div class="cx-sp-sw"><button class="${sup ? '' : 'on'}" data-s="0">🎰 天機寶鼎 ×${avail(false)}</button><button class="${sup ? 'on' : ''}" data-s="1">🌟 超高級 ×${avail(true)}</button></div>` : ''}
+      <div class="cx-sp-h"><b>${sup ? '🌟 特級天機寶鼎' : '🎰 天機寶鼎'}</b><span>還有 <b id="cxLeft">${avail(sup)}</b> 次</span></div>
+      ${avail(false) > 0 && avail(true) > 0 ? `<div class="cx-sp-sw"><button class="${sup ? '' : 'on'}" data-s="0">🎰 天機寶鼎 ×${avail(false)}</button><button class="${sup ? 'on' : ''}" data-s="1">🌟 特級 ×${avail(true)}</button></div>` : ''}
       <p class="muted small" style="margin:0">${sup ? '30% 2,000 金幣、30% 下品靈石、10% 中品、1% 上品，其他是商店的東西。' : '30% 1,000 金幣、30% 下品靈石，其他是裝備和靈魚池的東西（越貴越難抽到）。'}一定會中獎，獎品放進冒險版（同一個帳號）。</p>
       <div class="g-slotm"><div class="g-reel"></div><div class="g-reel"></div><div class="g-reel"></div></div>
       <div id="cxRes" class="g-slot-res"></div>
@@ -464,7 +477,7 @@
         spinning = false;
         go.disabled = !avail(sup);
         go.textContent = avail(sup) > 0 ? '🎰 再拉一次！' : '沒有次數了';
-        if (!avail(sup) && avail(!sup)) { go.disabled = false; go.textContent = sup ? '🎰 去拉一般天機寶鼎' : '🌟 去拉超高級天機寶鼎'; go.onclick = () => openSpin(!sup); }
+        if (!avail(sup) && avail(!sup)) { go.disabled = false; go.textContent = sup ? '🎰 去拉一般天機寶鼎' : '🌟 去拉特級天機寶鼎'; go.onclick = () => openSpin(!sup); }
       }
     };
   }
@@ -479,7 +492,7 @@
     if (!el) { el = document.createElement('span'); el.id = 'spinHud'; cb.after(el); el.onclick = e => { const b = e.target.closest('[data-sp]'); if (b) openSpin(b.dataset.sp === '1'); }; }
     const n = avail(false), s = avail(true), ls = lsBal();
     const html = (false && ls ? `<a class="tank-hud ls-hud" href="${SHOP}?ret=${encodeURIComponent(location.origin + location.pathname + '#cnr')}#mine" title="我的靈石（在冒險版「我的角色」可以看、可以兌換）">${lsGems(ls)}</a>` : '')
-      + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="天機寶鼎 ${n} 次"><span class="ls-g">🎰<b>${n}</b></span></button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="超高級天機寶鼎 ${s} 次"><span class="ls-g">🌟<b>${s}</b></span></button>` : '');
+      + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="天機寶鼎 ${n} 次"><span class="ls-g">🎰<b>${n}</b></span></button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="特級天機寶鼎 ${s} 次"><span class="ls-g">🌟<b>${s}</b></span></button>` : '');
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
   if (GAMEON) {
@@ -563,6 +576,6 @@
     const kpAll = (g.kp || 0) + Math.max(0, (o.kp || 0) - ((g.kpx || {})[dev] || 0));
     return { found, n: Math.min(n, 3), need: 3, kp: kpAll % 4, kpn: 4, keys: Math.floor(kpAll / 4) };
   }
-  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); }, addTk: () => { const [x, o] = mine(); o.tk = (o.tk || 0) + 1; put(x); hud(true); }, addYs: () => { const [x, o] = mine(); o.ys = (o.ys || 0) + 1; put(x); hud(true); },   /* 御時碎片（文法，2026-12-20），冒險版 credit 時放進儲物袋 */ addRb: () => { const [x, o] = mine(); o.rb = (o.rb || 0) + 1; put(x); hud(true); }, addKp: () => { const [x, o] = mine(); o.kp = (o.kp || 0) + 1; o.cg = (o.cg || 0) + 1; put(x); hud(true); },   /* addKp：小說讀完一章送 1 片鑰匙拼圖，也算練完 1 組（2026-12-20 使用者） */ addSh: k => { if (!/^(xt|rbd|xf|zf)$/.test(k)) return; const [x, o] = mine(); o[k] = (o[k] || 0) + 1; put(x); hud(true); },   /* 小說連對 20 題掉的碎片（2026-12-20 使用者）：玄鐵 xt／紅豆丹碎片 rbd／仙界 xf／字訣 zf，冒險版 credit 時加進去 */ addXf: (n, k) => { const f = k === 'zf' ? 'zf' : 'xf', [x, o] = mine(); o[f] = (o[f] || 0) + n; put(x); hud(true); } }   // addXf：仙界碎片 xf／字訣碎片 zf（小說閱讀測驗，冒險版 credit 時加進 G.xf／G.zf）   // addSup：送 1 次超高級天機寶鼎（閱讀活動 2026-12-19）
+  window.Game = GAMEON ? { on: () => true, addCoins: n => { earn('battle-' + Date.now(), n); hud(true); }, chestProg, earn, coins: balance, hud, streak, groupDone, dailyPiece, resultHtml, bindResult, spins: () => avail(false), sspins: () => avail(true), openSpin, ls: lsBal, realmReward, addLs: u => { const [x, o] = mine(); o.ls = (o.ls || 0) + u; put(x); hud(true); }, addSup: () => { const [x, o] = mine(); o.ss = (o.ss || 0) + 1; put(x); hud(true); }, addTk: () => { const [x, o] = mine(); o.tk = (o.tk || 0) + 1; put(x); hud(true); }, addYs: () => { const [x, o] = mine(); o.ys = (o.ys || 0) + 1; put(x); hud(true); },   /* 御時碎片（文法，2026-12-20），冒險版 credit 時放進儲物袋 */ addRb: () => { const [x, o] = mine(); o.rb = (o.rb || 0) + 1; put(x); hud(true); }, addKp: () => { const [x, o] = mine(); o.kp = (o.kp || 0) + 1; o.cg = (o.cg || 0) + 1; put(x); hud(true); },   /* addKp：小說讀完一章送 1 片鑰匙拼圖，也算練完 1 組（2026-12-20 使用者） */ addSh: k => { if (!/^(xt|rbd|xf|zf)$/.test(k)) return; const [x, o] = mine(); o[k] = (o[k] || 0) + 1; put(x); hud(true); },   /* 小說連對 20 題掉的碎片（2026-12-20 使用者）：玄鐵 xt／紅豆丹碎片 rbd／仙界 xf／字訣 zf，冒險版 credit 時加進去 */ addXf: (n, k) => { const f = k === 'zf' ? 'zf' : 'xf', [x, o] = mine(); o[f] = (o[f] || 0) + n; put(x); hud(true); } }   // addXf：仙界碎片 xf／字訣碎片 zf（小說閱讀測驗，冒險版 credit 時加進 G.xf／G.zf）   // addSup：送 1 次特級天機寶鼎（閱讀活動 2026-12-19）
     : { earn, coins: balance, hud };
 })();
