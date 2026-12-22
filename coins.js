@@ -100,14 +100,14 @@
       const bar = document.getElementById('topbar'); if (!bar) return;
       el = document.createElement('a'); el.id = 'coinHud';
       const RET = '?ret=' + encodeURIComponent(location.origin + location.pathname + '#cnr');   // 冒險版按返回時回到這裡
-      if (SHOP) { el.href = SHOP + RET + '#shop'; el.title = '商店（金幣和冒險版共用）'; el.dataset.ret = RET; }   // 2026-12-18 使用者：💰 直接進商店，原本那頁併到 🧍
+      if (SHOP) { el.href = SHOP + RET + '#shop'; el.title = '商店'; el.dataset.ret = RET; }   // 2026-12-18 使用者：💰 直接進商店，原本那頁併到 🧍
       bar.insertBefore(el, document.getElementById('hdGrowth'));
       if (SHOP) {   // 🐠 直接到冒險版的靈魚池（2026-12-14 使用者）
         const fb = document.createElement('a'); fb.id = 'hdTank'; fb.className = 'tank-hud'; fb.textContent = '🐠';
-        fb.href = SHOP + RET + '#tank'; fb.title = '我的靈魚池（冒險版）'; fb.setAttribute('aria-label', '我的靈魚池');
+        fb.href = SHOP + RET + '#tank'; fb.title = '我的靈魚池'; fb.setAttribute('aria-label', '我的靈魚池');
         // 我的角色：用自己角色的縮圖（冒險版存檔裡的 avs，跟著代號同步）；沒有就用 🧍；有境界就加一圈光（2026-12-14 使用者）
         const cb = document.createElement('a'); cb.id = 'hdChar'; cb.className = 'tank-hud char-hud';
-        cb.href = SHOP + RET + '#char'; cb.title = '我的角色（冒險版）'; cb.setAttribute('aria-label', '我的角色');
+        cb.href = SHOP + RET + '#char'; cb.title = '我的角色'; cb.setAttribute('aria-label', '我的角色');
         el.after(cb); cb.after(fb);
       }
     }
@@ -128,7 +128,7 @@
     // 🐠：缸底有還沒撿的寶物，就在魚上面標數字（2026-12-15 使用者）
     const fb2 = document.getElementById('hdTank');
     if (fb2) { const n = ((parse(localStorage.getItem('jhvocab-game:tank')) || {}).floor || []).length; const h = n ? `🐠<b class="tk-b">${n}</b>` : '🐠';
-      if (fb2.innerHTML !== h) fb2.innerHTML = h; fb2.title = n ? `我的靈魚池：缸底有 ${n} 個寶物可以撿` : '我的靈魚池（冒險版）';
+      if (fb2.innerHTML !== h) fb2.innerHTML = h; fb2.title = n ? `我的靈魚池：缸底有 ${n} 個寶物可以撿` : '我的靈魚池';
       const g = rpg(), xs = ledger().s || {}, tkx = g.tkx || {};
       let tk = (g.tickets || []).filter(t => !t.u).length;
       for (const [d, o] of Object.entries(xs)) tk += Math.max(0, (o.tk || 0) - (tkx[d] || 0));   // 單字術給了、還沒進冒險版的活動券
@@ -406,7 +406,7 @@
       ${res.t2 ? `<p class="g-spin-note sup">🎫 今天累計練完 ${res.dn} 組（有複習），這組送你 1 張特級活動券（可以參加靈魚池音樂會）！</p>` : ''}
       ${res.ticket && res.ticket !== true ? '<p class="g-spin-note">🎟️ 練完一組新單字，得到 1 張活動券（可以參加靈魚池活動或拉天機寶鼎一次）！</p>' : ''}
       ${res.spin ? '<p class="g-spin-note">🎉 答滿 20 題，送你 1 次天機寶鼎！</p>' : res.reason ? `<p class="muted small" style="margin:0">${res.reason}</p>` : ''}
-      ${res.kp ? `<p class="g-spin-note">🧩 今天累計練完 ${res.dn} 組，送你 ${res.kp} 片鑰匙拼圖！（冒險版的寶箱用）</p>` : res.kpTip ? `<p class="muted small" style="margin:0">🧩 ${res.kpTip}</p>` : ''}
+      ${res.kp ? `<p class="g-spin-note">🧩 今天累計練完 ${res.dn} 組，送你 ${res.kp} 片鑰匙拼圖！（「我的角色」裡的寶箱用）</p>` : res.kpTip ? `<p class="muted small" style="margin:0">🧩 ${res.kpTip}</p>` : ''}
       ${res.sup ? '<p class="g-spin-note sup">🌟 今天累計練完 3 組，送你 1 次特級天機寶鼎！</p>' : res.dn && res.dn < 3 ? `<p class="muted small" style="margin:0">今天累計練完 ${res.dn} / 3 組（新單字＋複習都算），第 3 組送特級天機寶鼎${res.drv ? '和特級活動券' : ''}。</p>` : ''}
       ${spinBtns()}
       ${choiceHtml()}
@@ -470,7 +470,7 @@
     box.innerHTML = `<div class="cx-sp-card g-slot-page ${sup ? 'sup' : ''}">
       <div class="cx-sp-h"><b>${sup ? '🌟 特級天機寶鼎' : '🎰 天機寶鼎'}</b><span>還有 <b id="cxLeft">${avail(sup)}</b> 次</span></div>
       ${avail(false) > 0 && avail(true) > 0 ? `<div class="cx-sp-sw"><button class="${sup ? '' : 'on'}" data-s="0">🎰 天機寶鼎 ×${avail(false)}</button><button class="${sup ? 'on' : ''}" data-s="1">🌟 特級 ×${avail(true)}</button></div>` : ''}
-      <p class="muted small" style="margin:0">${sup ? '金幣、靈石、補血丹、各式丹藥、魚缸寶石、裝備、靈魚池的東西都有機會（機率看下面）。' : '30% 1,000 金幣、30% 下品靈石，其他是裝備和靈魚池的東西（越貴越難抽到）。'}一定會中獎，獎品放進冒險版（同一個帳號）。</p>
+      <p class="muted small" style="margin:0">${sup ? '金幣、靈石、補血丹、各式丹藥、魚缸寶石、裝備、靈魚池的東西都有機會（機率看下面）。' : '30% 1,000 金幣、30% 下品靈石，其他是裝備和靈魚池的東西（越貴越難抽到）。'}一定會中獎，獎品會放進你的靈魚池或「我的角色」。</p>
       <div class="g-slotm"><div class="g-reel"></div><div class="g-reel"></div><div class="g-reel"></div></div>
       <div id="cxRes" class="g-slot-res"></div>
       <div class="cx-sp-btns"><button class="btn g-spinbtn ${sup ? 'sup' : ''}" id="cxGo">${avail(sup) > 0 ? '🎰 拉下去！' : '沒有次數了'}</button>${sup ? '' : `<a class="btn gbtn" id="cxPay" href="${goGame('#spin')}">🎟️ 用活動券或 3 顆下品靈石拉</a>`}<button class="btn ghost" id="cxClose">關閉</button></div>
@@ -506,8 +506,9 @@
       function done() {
         const g = rpg(), [k, id] = prize.key.split(':');
         const have = (k === 'gear' && (g.owned || []).includes(id));
-        const msg = /^(coin|ls)$/.test(k) ? `🎉 抽到 <b>${prize.n}</b>！` : /^(dy|gem)$/.test(k) ? `🎉 抽到 <b>${prize.n}</b>！打開冒險版就會收到` : have ? `抽到「${prize.n}」！你已經有了，會放進冒險版的「📦 重複的獎品」，可以到商店賣（半價）`
-          : `🎉 抽到「${prize.n}」！打開冒險版就會收到`;
+        const toTank = /^(fish|food|decor|color|up|gem)$/.test(k), at = toTank ? '打開「🐠 我的靈魚池」就會收到' : '打開「我的角色」就會收到';   // 魚、靈魚池的東西、寶石進靈魚池；丹藥、裝備在我的角色
+        const msg = /^(coin|ls)$/.test(k) ? `🎉 抽到 <b>${prize.n}</b>！` : /^(dy|gem)$/.test(k) ? `🎉 抽到 <b>${prize.n}</b>！${at}` : have ? `抽到「${prize.n}」！你已經有了，會放進「📦 重複的獎品」，可以到商店賣（半價）`
+          : `🎉 抽到「${prize.n}」！${at}`;
         box.querySelector('#cxRes').innerHTML = `<div class="g-slot-prize ${have ? 'dup' : ''}"><div class="g-slot-pic">${prize.svg}</div><div>${msg}</div></div>`;
         win(); hud(true);
         spinning = false;
@@ -527,7 +528,7 @@
     let el = document.getElementById('spinHud');
     if (!el) { el = document.createElement('span'); el.id = 'spinHud'; cb.after(el); el.onclick = e => { const b = e.target.closest('[data-sp]'); if (b) openSpin(b.dataset.sp === '1'); }; }
     const n = avail(false), s = avail(true), ls = lsBal();
-    const html = (false && ls ? `<a class="tank-hud ls-hud" href="${SHOP}?ret=${encodeURIComponent(location.origin + location.pathname + '#cnr')}#mine" title="我的靈石（在冒險版「我的角色」可以看、可以兌換）">${lsGems(ls)}</a>` : '')
+    const html = (false && ls ? `<a class="tank-hud ls-hud" href="${SHOP}?ret=${encodeURIComponent(location.origin + location.pathname + '#cnr')}#mine" title="我的靈石（在「我的角色」可以看、可以兌換）">${lsGems(ls)}</a>` : '')
       + (n ? `<button class="tank-hud sp-hud" data-sp="0" title="天機寶鼎 ${n} 次"><span class="ls-g">🎰<b>${n}</b></span></button>` : '') + (s ? `<button class="tank-hud sp-hud sup" data-sp="1" title="特級天機寶鼎 ${s} 次"><span class="ls-g">🌟<b>${s}</b></span></button>` : '');
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
