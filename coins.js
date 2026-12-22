@@ -71,6 +71,8 @@
   let shopTipGone = false;
   function shopNewHint(el) {
     let seen = ''; try { seen = localStorage.getItem('jhvocab-game:shopseen') || ''; } catch (e) { /* */ }
+    // 2026-12-22：冒險版商店進過會記在帳號存檔（jhvocab-game:rpg 的 shopSeen，雲端同步）→ 這裡也算看過
+    try { if (seen !== SHOP_NEW && (JSON.parse(localStorage.getItem('jhvocab-game:rpg') || 'null') || {}).shopSeen === SHOP_NEW) { seen = SHOP_NEW; localStorage.setItem('jhvocab-game:shopseen', SHOP_NEW); } } catch (e) { /* */ }
     const on = seen !== SHOP_NEW;
     el.classList.toggle('shopnew', on);
     if (SHOP && el.dataset.ret) el.href = SHOP + el.dataset.ret + (on ? '#shopnew' : '#shop');   // 有新商品：直接開新商品那一頁
