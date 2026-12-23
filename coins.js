@@ -305,10 +305,10 @@
       { if (wasNew) o.dgnn = D * 100 + day(o.dgnn) + 1; else o.dgrr = D * 100 + day(o.dgrr) + 1;
         let nn = 0, rr = 0, kn = 0, kr = 0; for (const oo of Object.values(x.s || {})) if (oo) { nn += day(oo.dgnn); rr += day(oo.dgrr); kn += day(oo.dgkn); kr += day(oo.dgkr); }
         if (gd) { nn += gd.nn || 0; rr += gd.rr || 0; kn += gd.kn || 0; kr += gd.kr || 0; }
-        const dn = Math.min(5, Math.floor(nn / 2)) - kn; if (dn > 0) { o.dgkn = D * 100 + day(o.dgkn) + dn; o.kp = (o.kp || 0) + dn; kn += dn; }
+        const dn = Math.min(5, nn) - kn;   /* 2026-12-23 可選：新單字 1 組 1 片 */ if (dn > 0) { o.dgkn = D * 100 + day(o.dgkn) + dn; o.kp = (o.kp || 0) + dn; kn += dn; }
         const dr = Math.floor(rr / 3) - kr; if (dr > 0) { o.dgkr = D * 100 + day(o.dgkr) + dr; o.kp = (o.kp || 0) + dr; }
         if ((dn > 0 ? dn : 0) + (dr > 0 ? dr : 0)) r.kp = (dn > 0 ? dn : 0) + (dr > 0 ? dr : 0);
-        r.kpTip = !wasNew ? `複習再 ${3 - rr % 3} 組得 1 片鑰匙拼圖（複習每 3 組 1 片）` : kn >= 5 ? '新單字今天的鑰匙拼圖已經拿滿 5 / 5 片了，複習還可以拿' : `新單字再 ${2 - nn % 2} 組得 1 片鑰匙拼圖（今天 ${kn} / 5 片）`; }
+        r.kpTip = !wasNew ? `複習再 ${3 - rr % 3} 組得 1 片鑰匙拼圖（複習每 3 組 1 片）` : kn >= 5 ? '新單字今天的鑰匙拼圖已經拿滿 5 / 5 片了，複習還可以拿' : `新單字再 1 組得 1 片鑰匙拼圖（今天 ${kn} / 5 片）`; }
       if (n >= 3 && !ss) { o.dgss = D; o.ss = (o.ss || 0) + 1; r.sup = 1; }
       if (n >= 3 && !t2 && rv > 0) { o.dgt2 = D; o.t2 = (o.t2 || 0) + 1; r.t2 = 1; r.ticket = true; }
     }
