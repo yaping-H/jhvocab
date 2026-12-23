@@ -272,7 +272,9 @@
     };
     setTimeout(go, 2000);
   }
-  function groupDone(q, wasNew, isRv) {   // isRv：今天第一次練完的到期複習組；重練舊組不算今天的組數（2026-12-21）
+  function groupDone(q, wasNew, isRv, acc) {   // isRv：今天第一次練完的到期複習組；重練舊組不算今天的組數（2026-12-21）
+    // acc：這一組的答對率（2026-12-22 單字術的人打不了星錘霸主：答對率只有冒險版的練習會記）。記最近 3 組在 o.ac1～ac3＝時間×1000＋答對率（0～999），
+    //   同步合併是「數字取大的」，時間越新數字越大；冒險版 credit 時加進 G.accHist
     fishNudge();
     acctNudge();
     const r = { spin: 0, sup: 0, reason: '' };
@@ -318,6 +320,7 @@
     const st = parse(localStorage.getItem('spin-local')) || { q: 0, n: 0, t: 0 };
     // 活動券（2026-12-15 使用者，和冒險版一樣）：第一次練完一組新單字（至少答 10 題）送 1 張；記在 o.tk，冒險版 credit 時加進去
     if ((q || 0) >= 10 && !r.t2) { o.tk = (o.tk || 0) + 1; r.ticket = 1; }
+    if ((q || 0) >= 10 && typeof acc === 'number' && acc >= 0) { o.ac3 = o.ac2 || 0; o.ac2 = o.ac1 || 0; o.ac1 = Date.now() * 1000 + Math.round(Math.min(1, acc) * 999); }
     st.q += q || 0;
     if (st.q >= 20) { o.n = (o.n || 0) + 1; st.q = 0; r.spin = 1; }
     else r.reason = `天機寶鼎題數：${st.q} / 20，練下一組新單字會接著算。`;
