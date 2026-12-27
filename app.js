@@ -50,7 +50,7 @@ const modeScope = m => (m === 'C' || isExam(m) ? m : 'X');
 const scopeWords = m => (m === 'C' ? CNN_WORDS : isExam(m) ? EXAM_WORDS[m] : WORDS);
 const BY_ID = new Map(WORDS.concat(CNN_WORDS, ...Object.values(EXAM_WORDS)).map(w => [w.id, w]));
 window.addEventListener('cnn-decks', () => { for (const m of Object.keys(EXAMS)) { const ws = buildExam(m); if (ws) for (const w of ws) BY_ID.set(w.id, w); } });
-const tbLabel = m => (m === 'C' ? 'CNN 影片單字' : isExam(m) ? TEXTBOOKS[m].name + '單字' : TEXTBOOKS[m].name + '版課本');
+const tbLabel = m => (m === 'C' ? 'CNN 影片單字' : isExam(m) ? TEXTBOOKS[m].name + '單字' : '課本（' + TEXTBOOKS[m].name + '）');
 const GROUP_SIZE = 10;
 const GROUPS = Math.ceil(BASE.length / GROUP_SIZE);
 const REVIEW_BATCH = 10;
@@ -573,7 +573,7 @@ function showHome() {
   const gi = g !== null ? groupInfo(g) : null;
   const gw = gi ? gi.ids.map(id => BY_ID.get(id)) : [];
   const m = mode();
-  const tabs = [['M', '會考 2000 字'], ...Object.keys(TEXTBOOKS).map(k => [k, k === 'C' ? 'CNN' : isExam(k) ? TEXTBOOKS[k].name : TEXTBOOKS[k].name + '版課本'])];
+  const tabs = [['M', '會考 2000 字'], ...Object.keys(TEXTBOOKS).map(k => [k, k === 'C' ? 'CNN' : isExam(k) ? TEXTBOOKS[k].name : '課本（' + TEXTBOOKS[k].name + '）'])];
   screen(`
   <div class="stack">
     <div class="modes">${tabs.map(([k, label]) => `<button class="mode ${k === m ? 'on' : ''}" data-m="${k}">${label}</button>`).join('')}</div>
@@ -626,7 +626,7 @@ function showLessons() {
       }).join('')}</div></div>`).join('');
   const head = isExam(m) ? `<h2>${esc(tb.name)}單字：選擇範圍</h2><p class="muted small">${esc(tb.name)}試用包：每 ${EXAM_PER} 個字一個範圍，每 10 個字一組，練法跟會考一樣。選一個範圍，之後「學新單字」就從這裡開始，學完自動接下一個。發音第一次播要有網路，播過的會存起來。</p>`
     : m === 'C' ? '<h2>CNN 影片單字：選擇影片</h2><p class="muted small">每部影片收集的字放在一起。選一部影片，之後「學新單字」就從這裡開始，學完自動接下一部。</p>'
-    : `<h2>${esc(tb.name)}版：選擇年級和課次</h2><p class="muted small">選學校現在上到的那一課，之後「學新單字」就會從這一課開始，學完自動接下一課。</p>`;
+    : `<h2>課本（${esc(tb.name)}）：選擇年級和課次</h2><p class="muted small">本站與各出版社無關，版本只用來對照課次。選學校現在上到的那一課，之後「學新單字」就會從這一課開始，學完自動接下一課。</p>`;
   screen(`<div class="stack">${head}${m === 'C' || isExam(m) ? html.replace(/<h3[^>]*>[^<]*<\/h3>/, '') : html}</div>`, { crumb: tbLabel(m) });
   $$('.grp').forEach(b => (b.onclick = () => showLesson(m, +b.dataset.b, +b.dataset.n)));
   const cur = $('.grp.next'); if (cur) cur.scrollIntoView({ block: 'center' });
@@ -1426,7 +1426,7 @@ function showStart() {
   <div class="card center stack start">
     <div class="start-icon">Aa</div>
     <h2 style="margin:0">國中英文單字王</h2>
-    <p class="muted">會考 2000 字・康軒／翰林課本單字</p>
+    <p class="muted">會考 2000 字・康術／翰術課本單字</p>
     <button class="btn primary big" id="startBtn">▶ 開始練習</button>
     <p class="muted small">請打開聲音（iPhone 側邊的靜音開關也要關掉）</p>
   </div>
