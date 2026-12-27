@@ -733,7 +733,7 @@ function showSettings() {
   const opts = Speech.voices.map(v => `<option value="${esc(v.name)}" ${!Speech.useAI() && Speech.voice && v.name === Speech.voice.name ? 'selected' : ''}>系統語音：${esc(v.name)}${v.localService ? '' : '（需要網路）'}</option>`).join('');
   screen(`<div class="card">
     <h2 style="margin-top:0">設定</h2>
-    <div class="setting"><label>英文語音</label><div class="row"><select id="voice"><option value="ai" ${Speech.useAI() ? 'selected' : ''}>AI 真人語音（內建，推薦）</option>${opts}</select><button class="btn" id="tv">試聽</button></div></div>
+    <div class="setting"><label>英文語音</label><div class="row"><select id="voice"><option value="ai" ${Speech.useAI() ? 'selected' : ''}>AI 語音（內建，推薦）</option>${opts}</select><button class="btn" id="tv">試聽</button></div></div>
     <div class="setting"><label>單字速度</label><div class="row"><input type="range" id="rate" min="0.6" max="1.4" step="0.05" value="${s.speed}"><span id="rateV">${s.speed}</span></div></div>
     <div class="setting"><label>拼字母速度</label><div class="row"><input type="range" id="lrate" min="0.8" max="2" step="0.1" value="${s.letterRate}"><span id="lrateV">${s.letterRate}</span><button class="btn" id="tl">試聽</button></div></div>
     <div class="setting"><label>中文語音</label><div class="row"><button class="btn" id="tz">試聽中文</button></div></div>
