@@ -1426,7 +1426,7 @@ function showStart() {
   <div class="card center stack start">
     <div class="start-icon">Aa</div>
     <h2 style="margin:0">國中英文單字王</h2>
-    <p class="muted">會考 2000 字・康術／翰術課本單字</p>
+    <p class="muted">會考 2000 字・康練／翰練課本單字</p>
     <button class="btn primary big" id="startBtn">▶ 開始練習</button>
     <p class="muted small">請打開聲音（iPhone 側邊的靜音開關也要關掉）</p>
   </div>
