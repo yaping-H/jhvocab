@@ -2461,9 +2461,10 @@ window.ZHP = window.ZHP || (() => {
     <path d="M47 46h26c-2 18 3 34 19 46H28c16-12 21-28 19-46z" fill="url(#sxW${k})"/>
     <rect x="16" y="90" width="88" height="36" rx="7" fill="url(#sxW${k})"/><rect x="16" y="98" width="88" height="5" fill="#f2c94c"/>
     <rect x="20" y="126" width="80" height="11" rx="3" fill="#b3121d"/></svg></div>`; };
-  // 集章的章：圓形朱印「到」（打卡），原創圖
+  // 集章的章：圓形朱印「讚」（2026-12-30 使用者改，原本是「到」），原創圖
   const SX_DAO = `<svg class="sx-s" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-9 50 50)"><circle cx="50" cy="50" r="44" fill="#fff1ee" stroke="#d6232b" stroke-width="5.5"/><circle cx="50" cy="50" r="36.5" fill="none" stroke="#d6232b" stroke-width="1.8" stroke-dasharray="5 3"/>
-    <text x="50" y="66" text-anchor="middle" font-family="Kaiti TC,BiauKai,DFKai-SB,STKaiti,KaiTi,Noto Serif TC,serif" font-size="46" font-weight="700" fill="#d6232b">到</text></g></svg>`;
+    <text x="50" y="66" text-anchor="middle" font-family="Kaiti TC,BiauKai,DFKai-SB,STKaiti,KaiTi,Noto Serif TC,serif" font-size="46" font-weight="700" fill="#d6232b">讚</text></g></svg>`;
+  // CHB1_20261230 一般版只改字，沒有寶箱
   const SX_PUFF = '<i class="sx-puff"></i><i class="sx-puff b"></i>';
   const sxPaper = seal => `<div class="sx-paper"><div class="sx-im">${seal}</div>${SX_PUFF}${sxTool(true)}</div>`;
   // 集章卡：第 k 格是今天的，印章落在那一格
@@ -8907,7 +8908,7 @@ body.sp-v.sp-vid:not(.sp-wide) .cv-play #cvBox#cvBox{height:var(--spV)}body.sp-v
     let h = '';
     for (let i = 1; i <= need; i++) {
       const on = i <= k, nx = i === k + 1 && !today;
-      h += `<i class="lm-st${on ? ' on' : ''}${on && i === k && anim ? ' new' : ''}${nx ? ' nx' : ''}${i === need && last ? ' end' : ''}">${i === need && last ? `<em>${last}</em>` : ''}${on ? (i === need && last ? '' : '<b>到</b>') : i === need && last ? '' : i}</i>`;
+      h += `<i class="lm-st${on ? ' on' : ''}${on && i === k && anim ? ' new' : ''}${nx ? ' nx' : ''}${i === need && last ? ' end' : ''}">${i === need && last ? `<em>${last}</em>` : ''}${on ? (i === need && last ? '' : '<b>讚</b>') : i === need && last ? '' : i}</i>`;
     }
     return `<button class="lm-stp" id="lmStp" type="button" aria-label="集印章"><small>${card > 1 ? `第 ${card} 張・` : ''}集章 <b>${k}</b>/${need}</small><span>${h}</span></button>`;
   }
