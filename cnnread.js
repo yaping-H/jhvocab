@@ -16,7 +16,7 @@
   const uiRec = () => { let r = null; try { r = JSON.parse(localStorage.getItem('uiLang') || 'null'); } catch (e) { /* */ } if (!r || typeof r !== 'object') return null; const me = uiMe(); if (r.a === me) return r; if (!r.a) { uiPut(r.l, r.m); return { a: me, l: r.l, m: r.m }; } try { localStorage.removeItem('uiLang'); } catch (e) { /* */ } return null; };
   function uiPut(l, m) { try { localStorage.setItem('uiLang', JSON.stringify({ a: uiMe(), l, m: m ? 1 : undefined })); } catch (e) { /* */ } }
   const uiEn = () => (uiRec() || {}).l === 'en';
-  const uiLoad = () => { if (window.UIEN || document.getElementById('uienJs')) return; const s = document.createElement('script'); s.id = 'uienJs'; s.charset = 'utf-8'; s.src = 'uien.js?v=nod1'; s.onerror = () => s.remove(); document.head.appendChild(s); };
+  const uiLoad = () => { if (window.UIEN || document.getElementById('uienJs')) return; const s = document.createElement('script'); s.id = 'uienJs'; s.charset = 'utf-8'; s.src = 'uien.js?v=min30'; s.onerror = () => s.remove(); document.head.appendChild(s); };
   /* UISW_20261227 每一頁都有切換鈕（使用者「切不回中文了」）：放在最上面那一條，讀跟讀那幾頁沒有上面那一條，就放在「← 清單」旁邊。
      m:1＝自己按的；沒有 m＝選 Chinese 時自動換的，換去學別的就自動回中文 */
   async function uiSet(l, open) {
@@ -2699,6 +2699,10 @@ window.ZHP = window.ZHP || (() => {
     const M = window.Gram && Gram.MOVES; if (!M) return YS_FORMS;
     const o = {}; for (const id of Object.keys(YS_FORMS)) { const m = M.find(x => x.id === id); o[id] = m ? m.forms.length : YS_FORMS[id]; } return o;
   }
+  // YSB_20270101 文法以外送的御時碎片（試煉榜前兩名，以後故事也用）：每一份一個欄位 'ysb:來源'＝幾片，加在時態練出來的上面，不動文法的進度；同一個來源只算一次
+  const ysBonus = s => Object.keys(s).reduce((a, k) => a + (k.startsWith('ysb:') ? Math.max(0, Math.floor(+s[k]) || 0) : 0), 0);
+  function ysAdd(src, n) { const s = load(), k = 'ysb:' + src; if (!s[k]) { s[k] = n || 1; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { return false; } ysSoon(); } return !!load()[k]; }
+  const ysGot = src => !!load()['ysb:' + src];
   function yushi(s) {
     s = s || load();
     const g = s.gram || {}, m = g.m || {}, fd = g.fd || {}, F = ysForms();
@@ -2709,7 +2713,7 @@ window.ZHP = window.ZHP || (() => {
     for (const k of Object.keys(fd)) { if (!fd[k]) continue; const i = k.lastIndexOf(':'), id = k.slice(0, i), n = +k.slice(i + 1); if (F[id] && n >= 0 && n < F[id]) fdN++; }
     let leg = +g.ys || 0;
     try { leg = Math.max(leg, +((JSON.parse(localStorage.getItem(VER + ':rpg') || 'null') || {}).ys) || 0); } catch (e) { /* */ }
-    const tot = Object.values(F).reduce((a, b) => a + b, 0), frag = Math.max(fdN, leg), stone = +s.gs || 0;
+    const tot = Object.values(F).reduce((a, b) => a + b, 0), frag = Math.min(Math.max(tot, leg), Math.max(fdN, leg) + ysBonus(s)), stone = +s.gs || 0;
     const ys = !stone ? 0 : frag >= tot ? 4 : YS_NEED.filter(t => frag >= t).length;
     return { yzN, yz, yzNext, yzName: yz >= 10 ? '御字術・圓滿' : `御字術 第 ${yz} 層`, frag, tot, stone, ys, ysNext: ys >= 4 ? 0 : ys === 3 ? tot : YS_NEED[ys],
       ysName: ys ? `御時術 ${YS_LVN[ys]}` : '御時術', slow: YS_SLOW[ys], cast: YS_CAST[ys], castTxt: ysCastTxt(YS_CAST[ys]), fish: YS_FISH[ys], fishOn: VER === 'jhvocab-game' };
@@ -10711,5 +10715,5 @@ body:has(.cnr-tabs) #gStreak{top:auto!important;right:auto!important;left:10px!i
     }
     return out;
   }
-  window.CnnRead = { lmStops, lmCur: () => { try { return (load().lmap || {}).cur || null; } catch (e) { return null; } }, ptAdd, ptInfo: () => { try { return ptInfo(); } catch (e) { return null; } }, openMap: lmOpen, qxInfo: () => { try { return qxInfo(); } catch (e) { return null; } }, yushi: () => { try { return yushi(); } catch (e) { return null; } }, yzLine: () => { try { return yzLine(); } catch (e) { return ''; } }, ysLine: () => { try { return ysLine(); } catch (e) { return ''; } }, ysTick: () => ysSoon(300), gsPic: () => GS_PIC, recentWords, entryHtml, bindEntry, open: enter, openTest, bindGrowth, bindHomeCard, _plan: plan, _markDone: markDone, _jhGroups: jhGroups, recNo, recIdx };
+  window.CnnRead = { lmStops, lmCur: () => { try { return (load().lmap || {}).cur || null; } catch (e) { return null; } }, ptAdd, ptInfo: () => { try { return ptInfo(); } catch (e) { return null; } }, openMap: lmOpen, qxInfo: () => { try { return qxInfo(); } catch (e) { return null; } }, yushi: () => { try { return yushi(); } catch (e) { return null; } }, yzLine: () => { try { return yzLine(); } catch (e) { return ''; } }, ysLine: () => { try { return ysLine(); } catch (e) { return ''; } }, ysTick: () => ysSoon(300), ysAdd, ysGot, gsPic: () => GS_PIC, recentWords, entryHtml, bindEntry, open: enter, openTest, bindGrowth, bindHomeCard, _plan: plan, _markDone: markDone, _jhGroups: jhGroups, recNo, recIdx };
 })();
