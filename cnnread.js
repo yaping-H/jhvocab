@@ -9754,16 +9754,17 @@ body.sp-v.sp-vid:not(.sp-wide) .cv-play #cvBox#cvBox{height:var(--spV)}body.sp-v
     for (const f in X.w) { const [w, zh] = X.w[f], k = w.toLowerCase(), p = byW.get(k) || {}; if (/ /.test(f)) continue; forms[f] = k; words[k] = { w, zh: p.zh || zh, kk: p.kk || '', pos: p.pos || '', r: 0 }; }
     for (const s of X.s) for (const t of tok(s[3])) { if (fg || forms[t] || words[t]) continue; const p = byW.get(t) || byW.get(t.replace(/'s$/, '')) || byW.get(t.replace(/s$/, '')) || byW.get(t.replace(/es$/, '')) || byW.get(t.replace(/ed$/, '')) || byW.get(t.replace(/d$/, '')) || byW.get(t.replace(/ing$/, '')) || byW.get(t.replace(/ing$/, 'e')); const p1 = p || byW.get((exInfo(t) || {}).lem); if (p1) { forms[t] = p1.w.toLowerCase(); words[p1.w.toLowerCase()] = { w: p1.w, zh: p1.zh, kk: p1.kk || '', pos: p1.pos || '', r: 0 }; } }
     if (sh) for (const f in forms) if (/ |\.\./.test(forms[f])) delete forms[f];
+    for (const k of X.nx || []) forms[k] = '·' + k;   /* NX1 */
     let lp = 0;
     const sents = X.s.map((s, i) => { const z = s[0] !== lp ? X.z[s[0]] || '' : ''; lp = s[0]; return sh ? [i, s[1], s[2], s[3], s[4], [], [], s[5], s[7] || []] : [i, s[1], s[2], s[3], z, [], []]; });   // 中文是一段一段的：放在那一段的第一句下面
     const mine = X.s.filter(s => s[0] >= a && s[0] < b), nx = X.s.find(s => s[0] >= b), vid = (sh ? 'sh_' : 'st_') + S.sid;
     const ws = [], got = new Set();
     for (const s of mine) { const low = ' ' + tok(s[3]).join(' ') + ' ', fs = tok(s[3]).map(t => forms[t] || t);
-      for (const w of les) if (byW.has(w) && (sh && (s[7] || []).some(x => x[1].toLowerCase() === w) || fs.includes(w) || low.includes(' ' + tok(w).join(' ') + ' '))) { if (got.has(w)) { ws.find(x => x.k === w).sis.push(X.s.indexOf(s)); continue; } got.add(w); ws.push({ w: byW.get(w), zh: '', t0: s[1], t1: s[2], k: w, sis: [X.s.indexOf(s)] }); } }   // WSP1_20261230 sis＝有這個字的每一句
+      for (const w of les) if (byW.has(w) && (sh && (s[7] || []).some(x => x[1].toLowerCase() === w) || !(X.nx || []).includes(w) && (fs.includes(w) || low.includes(' ' + tok(w).join(' ') + ' ')))) { if (got.has(w)) { ws.find(x => x.k === w).sis.push(X.s.indexOf(s)); continue; } got.add(w); ws.push({ w: byW.get(w), zh: '', t0: s[1], t1: s[2], k: w, sis: [X.s.indexOf(s)] }); } }   // WSP1_20261230 sis＝有這個字的每一句
     OWNMP4[vid] = `https://wordshu.pages.dev/${lmStDir(S.sid)}/audio/${sh ? sh.a : lmStCh(S.sid) + '.mp3'}`;
     { const z = sh ? sh.slow : X0.slow; if (z) OWNSLOW[vid] = `https://wordshu.pages.dev/${lmStDir(S.sid)}/audio/${z}`; }   // SLOW1_20261227
     if (/^(el|de|zh|ja)short_/.test(S.sid)) { const g = (String(LM_JTH[(fg || 'ele') + '|' + l] || '').split('#')[1] || '').split(';').find(x => +x.split(':')[0] === S.no), t = g ? g.slice(g.indexOf(':') + 1).toLowerCase().split('~') : null; if (t) ws.splice(0, ws.length, ...ws.filter(x => t.includes(x.w.w.toLowerCase()))); }   // ELEQA_20261227 國小：字卡只放今天的 10 個字
-    return { ws, ...(sh ? { rg: [X.s.indexOf(mine[0]), X.s.indexOf(mine[mine.length - 1])] } : {}), d: { bar: lmBar(S.sid), cut, ...(sh ? { old: 'st_' + S.sid } : {}), id: vid, yt: vid, title: tz, sents, forms, words, les: [...les], im: X.im.map(x => [x[0], `https://wordshu.pages.dev/${lmStDir(S.sid)}/img/${x[1]}`]) },
+    return { ws, ...(sh ? { rg: [X.s.indexOf(mine[0]), X.s.indexOf(mine[mine.length - 1])] } : {}), d: { bar: lmBar(S.sid), cut, ...(sh ? { old: 'st_' + S.sid } : {}), id: vid, yt: vid, title: tz, sents, forms, words, les: [...les].filter(w => !(X.nx || []).includes(w)), im: X.im.map(x => [x[0], `https://wordshu.pages.dev/${lmStDir(S.sid)}/img/${x[1]}`]) },
       v: { id: vid + '~' + S.no, tip: (X.pt || [])[S.no - 1], vid, no: S.no, title: tz, st: 1, pm: D, ri: mine.length ? [X.s.indexOf(mine[0]), X.s.indexOf(mine[mine.length - 1])] : null,   /* FX7_TDP1_20261226 */ t0: S.no > 1 && mine[0] ? Math.max(0, mine[0][1] - 0.4) : 0, t1: nx ? nx[1] - 0.3 : Infinity, les: { id: S.sid, name: l, les: l } } };
   }
   // 插圖跟著朗讀換
