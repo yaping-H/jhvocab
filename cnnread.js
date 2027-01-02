@@ -2334,14 +2334,14 @@ window.ZHP = window.ZHP || (() => {
         x.querySelector('[data-go]').onclick = e => { try { localStorage.setItem(LK, JSON.stringify({ m, n })); } catch (er) { /* */ } (sp ? goSp : go)(e.currentTarget); };
         up();
       };
-      // RVA7_20270102 使用者「錯字練怎沒跟以前丹爐一樣的那種頁面」「沒念三次」：這一輪答錯的字用跟原本丹爐一樣的整頁錯題重練（同一支 Practice，單字念三次）：先看中選英，再看英選中。不算點數、金幣
+      // RVA7_20270102 使用者「錯字練怎沒跟以前丹爐一樣的那種頁面」「沒念三次」：這一輪答錯的字用跟原本丹爐一樣的整頁錯題重練（同一支 Practice，單字念三次）：看英選中（RVA9_20270102 使用者「丹爐錯題重練可能得用英翻中」）。不算點數、金幣
       const wrongQuiz = ws => new Promise(res => {
         const OP = (() => { try { return optPool2(ws); } catch (e) { return { list: optPool(), lv: () => null }; } })();
         const toP = w => ({ w: w.w, c: capW(w), ...(isF(w.w) ? { sh: fwShow(w.w) } : {}), zh: w.zh, ph: w.kk && !isJa(w.w) ? kkS(w.w, w.kk) : '', src: w, ps: psOf(w), lv: OP.lv(w) });
         box(`<div class="ra-h"><b style="flex:1">🔥 錯題重練</b><button type="button" data-x aria-label="不練了，看成績">✕</button></div><div class="ra-pr"></div>`);
         x.firstChild.classList.add('rs'); x.classList.add('rsf'); stop();
         const hush = () => { try { if (curAudio) curAudio.pause(); } catch (e) { /* */ } stop(); };
-        const S = Practice.sub({ host: x.querySelector('.ra-pr'), title: `${ws.length} 個字`, modes: ['listen', 'zh'], words: ws.map(toP), pool: OP.list.map(toP), summary: false, autoRetry: true, retryOnly: true,
+        const S = Practice.sub({ host: x.querySelector('.ra-pr'), title: `${ws.length} 個字`, modes: ['zh'], words: ws.map(toP), pool: OP.list.map(toP), summary: false, autoRetry: true, retryOnly: true,
           exHide: () => true, example: p => (p.src.ex ? { en: p.src.ex, zh: p.src.exzh, form: p.src.form, clip: null } : null), speak: p => sayW(p.src), hush,
           canWord: t => { const b = t.toLowerCase(); return !!((b.length > 2 && lemmaOf(b)) || (exInfo(t) || {}).id); },
           onWord: (t, el, p) => { const b = t.toLowerCase(); wordPop(lemmaOf(b) || (exInfo(t) || {}).lem || b, el, p.src); },
@@ -7334,7 +7334,7 @@ body.exam-on{overflow:hidden}body.exam-on .cx-float,body.exam-on .coin-float{dis
           if (gx.won) {
             { const n = gq.ids.length; r.gst.q += n; r.gst.ok += Math.max(0, n - bad.length); if (r.gst.rtw && r.gst.rtw.size) r.gst.rtSave(); }   // 天機寶鼎題數：打贏算這組字數（和一般版一樣），錯的字算錯
             await finish(sg, true); if (!alive(r)) return;   // 打贏整組：這一項算完成（沒有聽寫的組，錯的字接著馬上重練一次）
-            if (!dictG && bad.length) { act = await practice(r, gq, byId, [base], null, false, new Set(bad), '', { retryOnly: true, autoRetry: true }); if (!alive(r)) return; if (act === 'stop') break; }   // 沒有聽寫的組：遊戲錯的字馬上用一般版重練一次
+            if (!dictG && bad.length) { act = await practice(r, gq, byId, [base === 'listen' ? 'zh' : base], null, false, new Set(bad), '', { retryOnly: true, autoRetry: true }); if (!alive(r)) return; if (act === 'stop') break; }   // 沒有聽寫的組：遊戲錯的字馬上用一般版重練一次
             act = lastS ? await practice(r, gr, byId, [], null, true) : 'next';   // 最後一步：照樣出這一組的結算
           } else {
             gmLostSet(gr, key);
