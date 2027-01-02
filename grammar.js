@@ -2444,7 +2444,7 @@ window.Gram = (() => {
   const curLes = () => { try { return (window.CnnRead && CnnRead.lmCur && CnnRead.lmCur()) || {}; } catch (e) { return {}; } };
   const lkKey = () => { const c = curLes(); return (c.d || '') + '|' + (c.l || ''); };   // LK1_20261227 文法跟著現在這一課：自己在這裡換的版本、冊，只算到換課為止
   let lkBk = null; const lkSee = () => { const k = lkKey(); if (lkBk !== null && lkBk !== k) for (const v of Object.keys(bkSel)) delete bkSel[v]; lkBk = k; };
-  const verOf = g => { const M = { jhh: 'h', jhk: 'k', jhn: 'n', hsg: 'l' }; let pin = ''; try { pin = localStorage.getItem('grPin') || ''; } catch (e) { /* */ } if (g.ver && (pin === lkKey() || !M[curLes().d])) return g.ver; let dk = ''; try { dk = localStorage.getItem('cnnDeck') || ''; } catch (e) { /* */ } return M[curLes().d] || M[dk] || (window.SITE && SITE.own ? 'h' : 'k'); };
+  const verOf = g => { const M = { jhh: 'h', jhk: 'k', jhn: 'n', hsg: 'l', stg: 'l' }; let pin = ''; try { pin = localStorage.getItem('grPin') || ''; } catch (e) { /* */ } if (g.ver && (pin === lkKey() || !M[curLes().d] || curLes().d === 'stg')) return g.ver; let dk = ''; try { dk = localStorage.getItem('cnnDeck') || ''; } catch (e) { /* */ } return M[curLes().d] || M[dk] || (window.SITE && SITE.own ? 'h' : 'k'); };
   const bkOf = (v, m) => { const x = LIST.find(y => y.id === m.id && y[v]); return x ? x[v][0] + '|' + x[v][1] : ''; };
   const bkName = k => { const [a, b] = k.split('|').map(Number); return (a >= 10 ? '高' + '一二三'[a - 10] : '七八九'[a - 7]) + '上下'[b]; };
   const bkSel = {};
