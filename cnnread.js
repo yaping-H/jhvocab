@@ -11128,6 +11128,8 @@ body:has(.cnr-tabs) #gStreak{top:auto!important;right:auto!important;left:10px!i
     } catch (e) { /* */ }
     return out;
   }
+  // STK1_20270102 「🔥 連對」只在作答的畫面出現：單字練習、文法題、舊首頁的練習（.steps）；跟讀、閱讀、地圖都收起來，數字照算；電腦上做文法題時放中間（原本在右上，蓋住「先停在這裡」）
+  try { const s = document.createElement('style'); s.id = 'stkCss'; s.textContent = '@supports selector(:has(a)){body:not(:has(.cnr-play.prac,.gr-qt,.steps)) #gStreak:not(.drop),body:has(.cv-vid) #gStreak{display:none!important}@media (min-width:701px){body:has(.gr-qt) #gStreak{left:0;right:0;margin:0 auto;width:max-content}}}'; document.head.appendChild(s); } catch (e) { /* */ }
   // UI1_20261227 手機（寬 700 以下）：「🔥 連對」放在烏龜進度條那一格（原本在正中間上面，會蓋住「回跟讀」）
   try { (() => {
     let el = null, mine = false;
